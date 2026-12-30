@@ -70,14 +70,14 @@ select,input{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--
 @media(max-width:680px){.r,.send{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="res" hidden><div class="in">
-<h2 data-t="rTitle" tabindex="-1" id="rh"></h2><p class="lead" data-t="rLead"></p><p id="ban" hidden style="background:var(--pick);border-radius:8px;padding:16px;margin-bottom:24px;font-weight:600"></p><div id="list"></div>
+<h2 data-t="rTitle" tabindex="-1" id="rh"></h2><p class="lead" data-t="rLead"></p><p id="ban" hidden style="white-space:pre-line;background:var(--pick);border-radius:8px;padding:16px;margin-bottom:24px;font-weight:600"></p><div id="list"></div>
 <form class="send" id="lead" name="lead" method="POST" data-netlify="true" netlify-honeypot="bot-field"><div><h2 data-t="sTitle"></h2><p data-t="sText" style="margin-top:8px"></p>
 <input type="hidden" name="form-name" value="lead"><p hidden><input name="bot-field" tabindex="-1" autocomplete="off"></p>
 <label for="nm" data-t="name"></label><input id="nm" name="name" autocomplete="name" maxlength="80">
-<label for="ct2" data-t="contact"></label><input id="ct2" name="contact" autocomplete="tel" maxlength="120" dir="ltr">
+<label for="ct2" id="cl" data-t="contact"></label><input id="ct2" name="contact" autocomplete="tel" maxlength="120" dir="ltr">
 <label for="st" data-t="start"></label><select id="st" name="start"></select>
 <input type="hidden" name="country" id="fc"><input type="hidden" name="destination" id="fd"><textarea name="summary" id="fs" hidden></textarea>
-<div class="bar"><button class="btn" id="go2" data-t="send"></button><a class="btn ghost" id="wa" target="_blank" rel="noopener" data-t="wa" hidden></a></div><p id="stat" role="status" style="margin-top:12px;font-weight:600"></p>
+<div class="bar"><button class="btn" id="go2" data-t="send"></button><a class="btn" id="wa" target="_blank" rel="noopener" hidden></a></div><p id="num" dir="ltr" style="margin-top:12px;text-align:start" hidden></p><p id="stat" role="status" style="margin-top:12px;font-weight:600"></p>
 </div><div><p style="font-weight:600;margin-bottom:8px" data-t="prev"></p><div id="msg"></div><p class="small" style="margin-top:10px" data-t="priv"></p></div></form>
 </div></section>
 
@@ -98,7 +98,7 @@ footer{background:light-dark(#10183a,#070c22);color:#dfe6ff;font-size:14px}foote
 <script>
 {
 /* WhatsApp number that receives students: digits only with country code. Empty = the WhatsApp button stays hidden. */
-const WHATSAPP='';
+const WHATSAPP='37369105950';
 const $=i=>document.getElementById(i);
 const CC='AF AL DZ AD AO AR AM AU AT AZ BH BD BY BE BJ BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DO EC EG SV GQ ER EE SZ ET FI FR GA GM GE DE GH GR GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE XK KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MR MU MX MD MC MN ME MA MZ MM NA NP NL NZ NI NE NG MK NO OM PK PS PA PY PE PH PL PT QA RO RU RW SA SN RS SC SL SG SK SI SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TT TN TR TM UG UA AE GB US UY UZ VE VN YE ZM ZW'.split(' ');
 const EU='AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE'.split(' ');
@@ -220,6 +220,7 @@ const AR={"Q": {"from": "من أي بلد أنت؟", "to": "إلى أين تري
 for(const[X,Y]of[[Q,AR.Q],[S,AR.S],[T,AR.T],[ST,AR.ST]])for(const k in Y)X[k].push(Y[k]);
 for(const g in AR.O)for(const k in AR.O[g])O[g][k].push(AR.O[g][k]);
 [["الجامعة", "نجد برنامجًا يناسب إجاباتك."], ["الطلب", "نراجع معك وثائقك وطلبك."], ["بعد الوصول", "في تركيا ومولدوفا نساعدك في ملف إقامة الطالب والسكن."]].forEach((x,i)=>HOW[i].push(x));
+T.multi=['You can choose more than one.','Можно выбрать несколько.','Birden fazla seçebilirsiniz.','آپ ایک سے زیادہ چن سکتے ہیں۔','একাধিক বেছে নিতে পারেন।','आप एक से ज़्यादा चुन सकते हैं।','Vous pouvez en choisir plusieurs.','يمكنك اختيار أكثر من بلد.'];
 const AFTER=[['ca',36],['uk',18],['de',18],['us',12],['it',12],['ro',9]];
 const st=['state university','государственный университет','devlet üniversitesi','سرکاری یونیورسٹی','সরকারি বিশ্ববিদ্যালয়','सरकारी यूनिवर्सिटी','université publique','جامعة حكومية'],pv=['private university','частный университет','vakıf üniversitesi','نجی یونیورسٹی','বেসরকারি বিশ্ববিদ্যালয়','निजी यूनिवर्सिटी','université privée','جامعة خاصة'];
 const R={
@@ -287,16 +288,17 @@ const shut=c=>(SHUT[c]||'').split(' ').includes(s.a.from);
 function here(){try{const c=TZ[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()];if(c)return c;const l=new Intl.Locale(navigator.language).region;return CC.includes(l)?l:null}catch{return null}}
 const K=()=>G.indexOf(s.g),t=k=>T[k][K()],esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const country=c=>{try{return new Intl.DisplayNames([s.g],{type:'region'}).of(c)}catch{return c}};
-const val=k=>s.a[k]==null?'':k=='from'?country(s.a.from):O[k][s.a[k]][K()];
+const to=()=>s.a.to||[],SEP=()=>s.g=='ar'||s.g=='ur'?'، ':', ';
+const val=k=>s.a[k]==null?'':k=='from'?country(s.a.from):k=='to'?to().map(v=>O.to[v][K()]).join(SEP()):O[k][s.a[k]][K()];
 const HOME={TR:'tr',MD:'md',RO:'ro',GB:'uk',US:'us',CA:'ca',DE:'de',IT:'it'},INEU=['de','it','ro'];
-const qs=()=>['from','to','goal','level','field','lang','money','exam'].filter(k=>k!='exam'||(s.a.level=='ba'&&s.a.from!='TR'&&['tr','any'].includes(s.a.to)));
+const qs=()=>['from','to','goal','level','field','lang','money','exam'].filter(k=>k!='exam'||(s.a.level=='ba'&&s.a.from!='TR'&&to().some(v=>v=='tr'||v=='any')));
 
 function rank(){
   const a=s.a,out=[],hea=['med','den'].includes(a.field);
   for(const id in R){
     const r=R[id];if(HOME[a.from]==r.c||shut(id))continue;
     let p=0;const y=[],w=[],ineu=INEU.includes(id),eea=ineu&&EU.includes(a.from),f=r.fee[a.field],fits=f[0]<=+a.money;
-    if(a.to==r.c){p+=45;y.push('want')}else if(a.to=='eu'&&ineu){p+=30;y.push('want')}
+    if(to().includes(r.c)){p+=45;y.push('want')}else if(to().includes('eu')&&ineu){p+=30;y.push('want')}
     if(eea){p+=18;y.push('eeac')}else if(fits){p+=15;if(f[1]&&a.level=='ba')y.push('ok')}else{p-=30;w.push('over')}
     if(id=='md'&&a.lang=='ru'&&!hea&&a.field!='pha'){p+=6;w.push('rus')}
     else if(id=='de'&&(hea||a.field=='pha')&&a.lang!='de'){p-=25;w.push('demed')}
@@ -319,7 +321,7 @@ function rank(){
     if(id=='md'&&['RO','UA'].includes(a.from))w.push('rou');
     out.push({id,p,y,w,f,eea});
   }
-  return out.sort((x,z)=>z.p-x.p).slice(0,4);
+  return out.sort((x,z)=>z.p-x.p).filter((o,i)=>i<4||to().includes(R[o.id].c));
 }
 function save(){try{localStorage.setItem('gte2',JSON.stringify({g:s.g,i:s.i,a:s.a,shown:s.shown}))}catch{}}
 function ask(focus){
@@ -329,12 +331,16 @@ function ask(focus){
     h=`<p class="count">${t('of').replace('{a}',s.i+1).replace('{b}',q.length)}</p><h2 tabindex="-1" id="qh">${Q[k][K()]}</h2>`;
     if(k=='from'){const c=CC.map(c=>[c,country(c)]).sort((a,b)=>a[1].localeCompare(b[1],s.g)),op=([v,n])=>`<option value="${v}"${v==s.a.from?' selected':''}>${esc(n)}</option>`,g=here(),pp=[...new Set([g,...((()=>{try{return/^Africa/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}})()?[...AF,...AS]:[...AS,...AF])].filter(Boolean))];
       h+=`<select id="ctry" aria-labelledby="qh"><option value="">${t('pick')}</option><optgroup label="${t('pop')}">${pp.map(v=>op([v,country(v)])).join('')}</optgroup><optgroup label="${t('all')}">${c.filter(x=>!pp.includes(x[0])).map(op).join('')}</optgroup></select>${g&&g==s.a.from?`<p class="count" style="margin-top:10px">${t('guess')}</p>`:''}`}
-    else h+=`<div class="opts" role="group" aria-labelledby="qh">${Object.keys(O[k]).filter(v=>k!='to'||v!=HOME[s.a.from]).map(v=>`<button data-v="${v}" aria-pressed="${s.a[k]==v}">${O[k][v][K()]}</button>`).join('')}</div>`;
+    else h+=`${k=='to'?`<p class="count" style="margin:-10px 0 14px">${t('multi')}</p>`:''}<div class="opts" role="group" aria-labelledby="qh">${Object.keys(O[k]).filter(v=>k!='to'||v!=HOME[s.a.from]).map(v=>`<button data-v="${v}" aria-pressed="${k=='to'?to().includes(v):s.a[k]==v}">${O[k][v][K()]}</button>`).join('')}</div>`;
     h+=`<div class="bar">${s.i?`<button class="btn ghost" id="bk">${t('back')}</button>`:''}<button class="btn" id="nx"${s.a[k]==null?' disabled':''}>${t('next')}</button></div>`}
   $('ask').innerHTML=h;
   const step=d=>{s.i+=d;s.shown=false;draw(true)};
-  if($('ctry'))$('ctry').onchange=e=>{s.a.from=e.target.value||null;if(HOME[s.a.from]&&s.a.to==HOME[s.a.from])delete s.a.to;s.shown=false;return draw();stub();results();save()};
-  $('ask').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{s.a[k]=b.dataset.v;step(1)});
+  if($('ctry'))$('ctry').onchange=e=>{s.a.from=e.target.value||null;if(s.a.to){s.a.to=to().filter(v=>v!=HOME[s.a.from]);if(!s.a.to.length)delete s.a.to}s.shown=false;return draw();stub();results();save()};
+  $('ask').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;if(k!='to'){s.a[k]=v;return step(1)}
+    const d=to();s.a.to=v=='any'?(d.includes('any')?[]:['any']):d.includes(v)?d.filter(x=>x!=v):[...d.filter(x=>x!='any'),v];
+    if(!s.a.to.length)delete s.a.to;s.shown=false;
+    $('ask').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',to().includes(x.dataset.v)));$('nx').disabled=!to().length;stub();results();save()});
   if($('nx'))$('nx').onclick=()=>step(1);if($('bk'))$('bk').onclick=()=>step(-1);
   if($('rs'))$('rs').onclick=()=>{s.a={from:here()};s.i=0;s.shown=false;draw(true)};
   if($('go'))$('go').onclick=()=>{
@@ -343,7 +349,7 @@ function ask(focus){
   if(focus)$('ask').querySelector('h2').focus({preventScroll:true});
 }
 function stub(){
-  $('cf').textContent=s.a.from||'···';$('ct').textContent=s.a.to?s.a.to=='any'?'?':s.a.to.toUpperCase():'···';
+  $('cf').textContent=s.a.from||'···';const d=to();$('ct').textContent=!d.length?'···':d[0]=='any'?'?':d[0].toUpperCase()+(d.length>1?'+'+(d.length-1):'');
   $('sum').innerHTML=qs().map(k=>`<div><dt>${S[k][K()]}</dt><dd>${esc(val(k)||'–')}</dd></div>`).join('');
 }
 function message(g){
@@ -351,11 +357,15 @@ function message(g){
   const top=rank()[0],n=$('nm').value.trim();
   return [t('hello'),n&&`${t('name')}: ${n}`,$('ct2').value.trim()&&`${t('contact')}: ${$('ct2').value.trim()}`,...qs().map(k=>`${S[k][K()]}: ${val(k)}`),`${t('start')} ${$('st').value}`,`${t('mine')}: ${R[top.id].name[K()]}`].filter(Boolean).join('\n');
 }
-function upd(){const m=message();$('msg').textContent=m;$('fs').value=message('tr');$('fc').value=s.a.from;$('fd').value=s.a.to;$('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`}
+function upd(){
+  /* Message goes out in a language the team reads: English unless the page is in Russian or Turkish */
+  const mg=['ru','tr'].includes(s.g)?s.g:'en',m=message(mg);$('msg').textContent=m;$('msg').dir='ltr';$('msg').lang=mg;
+  if(WHATSAPP){for(const i of['go2','cl','ct2'])$(i).hidden=true;for(const i of['wa','num'])$(i).hidden=false;$('wa').textContent=t('send')+' (WhatsApp)';$('num').textContent='WhatsApp: +373 691 05 950'}
+  $('fs').value=message('tr');$('fc').value=s.a.from;$('fd').value=to().join(', ');$('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`}
 function results(){
   $('res').hidden=!s.shown;if(!s.shown)return;
   const li=a=>a.map(x=>`<li>${N[x][K()]}</li>`).join('');
-  $('ban').hidden=!shut(s.a.to);if(shut(s.a.to))$('ban').textContent=t('ban').replace('{x}',val('to')).replace('{y}',country(s.a.from));
+  const no=to().filter(shut);$('ban').hidden=!no.length;if(no.length)$('ban').textContent=no.map(v=>t('ban').replace('{x}',O.to[v][K()]).replace('{y}',country(s.a.from))).join('\n');
   $('list').innerHTML=rank().map((o,i)=>{const r=R[o.id],fee=o.eea?'':o.f[1];return `<article class="r"><div>${i?'':`<span class="tag">${t('best')}</span>`}<h3>${r.name[K()]}</h3>${fee?`<p class="big fee" dir="ltr" style="text-align:start">${fee}</p><p class="small">${t('fee')}${s.a.level!='ba'?'. '+t('feeOther'):''}</p>`:`<p class="big fee" style="font-size:24px">${t('ask')}</p>`}</div><div>${o.y.length?`<b>${t('why')}</b><ul>${li(o.y)}</ul>`:''}${o.w.length?`<b>${t('watch')}</b><ul>${li(o.w)}</ul>`:''}<b>${t('steps')}</b><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></div></article>`}).join('');
   upd();
 }
@@ -372,9 +382,9 @@ function draw(focus){
 }
 $('nm').oninput=$('ct2').oninput=upd;$('st').onchange=upd;
 $('lead').onsubmit=async e=>{
-  e.preventDefault();const c=$('ct2').value.trim();
+  e.preventDefault();if(WHATSAPP)return;const c=$('ct2').value.trim();
   if(!$('nm').value.trim()||!(/\S+@\S+\.\S+/.test(c)||c.replace(/\D/g,'').length>=7)){$('stat').textContent=t('need');($('nm').value.trim()?$('ct2'):$('nm')).focus();return}
-  upd();if(WHATSAPP){window.open($('wa').href,'_blank','noopener');return}
+  if(WHATSAPP)return;upd();
   if(/github\.io$|claude/.test(location.hostname)){$('stat').textContent=t('soon');return}
   $('go2').disabled=true;$('stat').textContent='…';
   try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData($('lead'))).toString()});if(!r.ok)throw 0;$('stat').textContent=t('sent')}
@@ -382,7 +392,7 @@ $('lead').onsubmit=async e=>{
 };
 function boot(d){
   let o=d&&d.a?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('gte2'))}catch{}
-  if(o&&o.a&&L[o.g]){s={...s,...o};for(const k in s.a)if(k!='from'&&!(O[k]&&O[k][s.a[k]]))delete s.a[k];if(s.shown&&qs().some(k=>s.a[k]==null)){s.shown=false;s.i=0}}
+  if(o&&o.a&&L[o.g]){s={...s,...o};if(typeof s.a.to=='string')s.a.to=[s.a.to];if(s.a.to&&!(Array.isArray(s.a.to)&&s.a.to.length&&s.a.to.every(v=>O.to[v])))delete s.a.to;for(const k in s.a)if(k!='from'&&k!='to'&&!(O[k]&&O[k][s.a[k]]))delete s.a[k];if(s.shown&&qs().some(k=>s.a[k]==null)){s.shown=false;s.i=0}}
   if(!s.a.from)s.a.from=here();$('nm').value=s.nm||'';$('ct2').value=s.c2||'';draw();if(s.st)$('st').selectedIndex=+s.st;if(s.shown)upd();
 }
 boot();
