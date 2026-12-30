@@ -32,7 +32,7 @@ header .big{font-size:26px}#langs{display:flex;flex-wrap:wrap;gap:2px}
 .stub{border-inline-start:3px dashed var(--field);padding:clamp(20px,3vw,32px);position:relative}
 .stub::before,.stub::after{content:"";position:absolute;inset-inline-start:-15px;width:27px;height:27px;border-radius:50%;background:var(--field)}
 .stub::before{top:-14px}.stub::after{bottom:-14px}
-.route{display:flex;align-items:center;gap:10px;margin-bottom:18px}.route .big{font-size:46px}.route svg{flex:1;height:26px;color:var(--hot)}
+.route{display:flex;align-items:center;gap:10px;margin-bottom:18px}.route .big{font-size:46px}.route svg{flex:1;min-width:34px;height:26px;color:var(--hot)}
 dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0;font-size:15px}
 dt{color:var(--soft)}dd{margin:0;text-align:end;font-weight:600}
 .count{color:var(--soft);font-size:14px}.ask h2{font-size:clamp(26px,3.4vw,34px);margin:4px 0 18px}.ask h2:focus{outline:0}
@@ -45,6 +45,16 @@ dt{color:var(--soft)}dd{margin:0;text-align:end;font-weight:600}
 select,input{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
 @media(max-width:680px){.pass{grid-template-columns:minmax(0,1fr)}.stub{border-inline-start:0;border-top:3px dashed var(--field)}.stub::before,.stub::after{top:-15px;bottom:auto}.stub::before{inset-inline-start:-14px}.stub::after{inset-inline-start:auto;inset-inline-end:-14px}.ask{min-height:340px}}
 </style>
+<style>
+.tk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);margin-top:18px;border-radius:10px;overflow:hidden;background:#fff6e0;color:#10183a;box-shadow:0 10px 24px #0b153a40;transform:rotate(-1.5deg);position:relative;min-height:170px}
+.tk .flag{width:calc(100% - 28px);aspect-ratio:3/2;margin:auto;display:block;border-radius:5px;box-shadow:0 2px 8px #0b153a55}
+.tk>div{padding:14px 16px;border-inline-start:3px dashed #10183a55;display:flex;flex-direction:column;gap:2px;background:repeating-linear-gradient(115deg,#ff5a3c12 0 2px,transparent 2px 9px)}
+.tk .big{font-size:clamp(23px,3.4vw,34px);line-height:1.1}.tk small{font-size:13px;color:#4c557c}.tk b{font-weight:600;font-size:15px;line-height:1.35}
+.tk .row>span{min-width:auto}.tk .row{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}.tk .foot{margin-top:auto;padding-top:8px}
+.stamp{position:absolute;inset-inline-end:10px;top:10px;width:62px;height:62px;color:#c8371e;opacity:.85;transform:rotate(14deg);animation:st .45s .25s backwards cubic-bezier(.2,.9,.3,1.2)}
+@keyframes st{from{opacity:0;transform:rotate(-10deg) scale(2.2)}}
+#ico{display:flex;gap:14px;margin-top:18px}#ico svg{width:64px;height:64px;padding:11px;border-radius:14px;background:var(--pick);color:var(--hot)}#ico svg+svg{background:var(--hot);color:#1b0a05}
+</style>
 <header><div class="in"><span class="big">GateToEU</span><div id="langs"></div></div></header>
 <main>
 <section class="band" id="top"><div class="in">
@@ -54,7 +64,7 @@ select,input{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--
 <div class="ask" id="ask"></div>
 <div class="stub"><div class="route"><span class="big" id="cf">···</span>
 <svg viewBox="0 0 120 26" aria-hidden="true"><path d="M0 13h42M78 13h42" stroke="currentColor" stroke-width="3" stroke-dasharray="3 7"/><path fill="currentColor" d="M46 11.5h9L51 2h4l9 9.500h8q4 0 4 1.500t-4 1.500h-8L55 24h-4l4-9.500h-9l-3 4h-2l1.500-5.500L41 7.500h2z"/></svg>
-<span class="big" id="ct">···</span></div><dl id="sum"></dl></div>
+<span class="big" id="ct">···</span></div><dl id="sum"></dl><div id="ico" aria-hidden="true"></div></div>
 </div></div></section>
 
 <style>
@@ -221,6 +231,7 @@ for(const[X,Y]of[[Q,AR.Q],[S,AR.S],[T,AR.T],[ST,AR.ST]])for(const k in Y)X[k].pu
 for(const g in AR.O)for(const k in AR.O[g])O[g][k].push(AR.O[g][k]);
 [["الجامعة", "نجد برنامجًا يناسب إجاباتك."], ["الطلب", "نراجع معك وثائقك وطلبك."], ["بعد الوصول", "في تركيا ومولدوفا نساعدك في ملف إقامة الطالب والسكن."]].forEach((x,i)=>HOW[i].push(x));
 T.multi=['You can choose more than one.','Можно выбрать несколько.','Birden fazla seçebilirsiniz.','آپ ایک سے زیادہ چن سکتے ہیں۔','একাধিক বেছে নিতে পারেন।','आप एक से ज़्यादा चुन सकते हैं।','Vous pouvez en choisir plusieurs.','يمكنك اختيار أكثر من بلد.'];
+T.nodoc=['A GateToEU keepsake, not a travel document','Сувенир GateToEU, не проездной документ','GateToEU hatırası, resmi belge değildir','GateToEU کی یادگار، سفری دستاویز نہیں','GateToEU স্মারক, ভ্রমণ দলিল নয়','GateToEU यादगार, यात्रा दस्तावेज़ नहीं','Un souvenir GateToEU, pas un document de voyage','تذكار من GateToEU، وليس وثيقة سفر'];
 const AFTER=[['ca',36],['uk',18],['de',18],['us',12],['it',12],['ro',9]];
 const st=['state university','государственный университет','devlet üniversitesi','سرکاری یونیورسٹی','সরকারি বিশ্ববিদ্যালয়','सरकारी यूनिवर्सिटी','université publique','جامعة حكومية'],pv=['private university','частный университет','vakıf üniversitesi','نجی یونیورسٹی','বেসরকারি বিশ্ববিদ্যালয়','निजी यूनिवर्सिटी','université privée','جامعة خاصة'];
 const R={
@@ -323,10 +334,34 @@ function rank(){
   }
   return out.sort((x,z)=>z.p-x.p).filter((o,i)=>i<4||to().includes(R[o.id].c));
 }
+const star=(x,y,q,f)=>`<path fill="${f}" d="M${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,l=i%2?q*.382:q;return (x+l*Math.cos(a)).toFixed(2)+' '+(y+l*Math.sin(a)).toFixed(2)}).join('L')}Z"/>`;
+const tri=(a,b,c)=>`<path fill="${a}" d="M0 0h20v40H0z"/><path fill="${b}" d="M20 0h20v40H20z"/><path fill="${c}" d="M40 0h20v40H40z"/>`;
+const X='M0 0l60 40M60 0L0 40',P='M30 0v40M0 20h60';
+const FLAG={
+uk:`<path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="${X}"/><path stroke="#c8102e" stroke-width="3" d="${X}"/><path stroke="#fff" stroke-width="13" d="${P}"/><path stroke="#c8102e" stroke-width="8" d="${P}"/>`,
+us:`<path fill="#fff" d="M0 0h60v40H0z"/>${[0,2,4,6,8,10,12].map(i=>`<path fill="#b22234" d="M0 ${(i*40/13).toFixed(2)}h60v3.08H0z"/>`).join('')}<path fill="#3c3b6e" d="M0 0h26v21.54H0z"/>${[...Array(9)].map((_,j)=>[...Array(j%2?5:6)].map((_,i)=>star(2.2+(j%2?2.15:0)+i*4.3,2.2+j*2.14,1.05,'#fff')).join('')).join('')}`,
+ca:`<path fill="#fff" d="M0 0h60v40H0z"/><path fill="#d52b1e" d="M0 0h15v40H0zM45 0h15v40H45z"/><path fill="#d52b1e" transform="translate(30 20) scale(.0083)" d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/>`,
+de:`<path d="M0 0h60v13.400H0z"/><path fill="#d00" d="M0 13.300h60v13.400H0z"/><path fill="#ffce00" d="M0 26.600h60V40H0z"/>`,
+it:tri('#009246','#fff','#ce2b37'),ro:tri('#002b7f','#fcd116','#ce1126'),
+md:tri('#0046ae','#ffd200','#cc092f')+`<path fill="#7a4a1e" d="M30 9l2.500 3 6-1-2 9 2 7-6-1-2.500 5-2.500-5-6 1 2-7-2-9 6 1z"/><path fill="#cc092f" d="M26.500 15h7v4h-7z"/><path fill="#0046ae" d="M26.500 19h7v2.500q0 2.500-3.500 4-3.500-1.500-3.500-4z"/>`,
+tr:`<path fill="#e30a17" d="M0 0h60v40H0z"/><circle cx="21" cy="20" r="10" fill="#fff"/><circle cx="23.500" cy="20" r="8" fill="#e30a17"/><g transform="rotate(-18 35 20)">${star(35,20,5,'#fff')}</g>`,
+eu:`<path fill="#039" d="M0 0h60v40H0z"/>${[...Array(12)].map((_,i)=>star(30+13*Math.sin(i*Math.PI/6),20-13*Math.cos(i*Math.PI/6),2.3,'#fc0')).join('')}`};
+const ICO={
+med:['<path d="M6 3H4v7a5 5 0 0 0 10 0V3h-2M9 15v2a5 5 0 0 0 10 0v-3"/><circle cx="19" cy="12" r="2"/>','<path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z"/><path d="M6 12h3l1.500-3 2.500 5 1.500-2H18"/>'],
+den:['<path d="M12 5c-2-1.500-7-2-7 3 0 3 1.500 4 2 7 .4 3 .8 6 2 6 1.700 0 1-6 3-6s1.300 6 3 6c1.200 0 1.600-3 2-6 .5-3 2-4 2-7 0-5-5-4.500-7-3z"/>','<circle cx="16" cy="7" r="4"/><path d="M13 10L4 20M18 5l-3 3"/>'],
+pha:['<rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>','<path d="M4 11h16a8 8 0 0 1-5 7.400V21H9v-2.600A8 8 0 0 1 4 11zM13 11l5-8"/>'],
+eng:['<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.800 2.800M16.200 16.200L19 19M19 5l-2.800 2.800M7.800 16.200L5 19"/><circle cx="12" cy="12" r="6.500"/>','<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M9 8l-2.500 2.500L9 13M15 8l2.500 2.500L15 13M8 21h8"/>'],
+bus:['<path d="M3 21h18M6 17v-5M11 17V8M16 17v-7M4 8l6-5 5 3 6-4"/>','<rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7V4h8v3M2 13h20M12 11v4"/>'],
+oth:['<path d="M12 4L1 9l11 5 11-5zM5 11v5c3 3 11 3 14 0v-5M22 10v6"/>','<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/>']};
+const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+function ticket(){
+  const w=to().find(v=>v!='any'&&!shut(v)),c=w||R[rank()[0].id].c,nm=c=='eu'?O.to.eu[K()].split(/[ (]/)[0]:O.to[c][K()];
+  return `<div class="tk"><svg class="flag" viewBox="0 0 60 40" role="img" aria-label="${O.to[c][K()]}">${FLAG[c]}</svg><div><small style="padding-inline-end:62px">${w?S.to[K()]:t('best')}</small><span class="big" style="padding-inline-end:58px">${nm}</span><div class="row"><span><small>${S.from[K()]}</small><br><b>${esc(country(s.a.from))}</b></span><span><small>${S.field[K()]}</small><br><b>${val('field')}</b></span></div><small class="foot">${t('nodoc')}</small></div><svg class="stamp" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="3"/><circle cx="40" cy="40" r="31" stroke-width="1.500"/><path fill="currentColor" stroke="none" transform="translate(-5 13) scale(.75)" d="M46 11.500h9L51 2h4l9 9.500h8q4 0 4 1.500t-4 1.500h-8L55 24h-4l4-9.500h-9l-3 4h-2l1.500-5.500L41 7.500h2z"/><text x="40" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">GateToEU</text></svg></div>`;
+}
 function save(){try{localStorage.setItem('gte2',JSON.stringify({g:s.g,i:s.i,a:s.a,shown:s.shown}))}catch{}}
 function ask(focus){
   const q=qs();s.i=Math.min(s.i,q.length);const k=q[s.i];let h;
-  if(!k)h=`<p class="count">GateToEU</p><h2 tabindex="-1">${t('done')}</h2><p>${t('doneT')}</p><div class="bar"><button class="btn" id="go">${t('see')}</button><button class="btn ghost" id="bk">${t('back')}</button><button class="btn ghost" id="rs">${t('again')}</button></div>`;
+  if(!k)h=`<p class="count">GateToEU</p><h2 tabindex="-1">${t('done')}</h2><p style="margin-top:-8px">${t('doneT')}</p>${qs().every(k=>s.a[k]!=null)?ticket():''}<div class="bar"><button class="btn" id="go">${t('see')}</button><button class="btn ghost" id="bk">${t('back')}</button><button class="btn ghost" id="rs">${t('again')}</button></div>`;
   else{
     h=`<p class="count">${t('of').replace('{a}',s.i+1).replace('{b}',q.length)}</p><h2 tabindex="-1" id="qh">${Q[k][K()]}</h2>`;
     if(k=='from'){const c=CC.map(c=>[c,country(c)]).sort((a,b)=>a[1].localeCompare(b[1],s.g)),op=([v,n])=>`<option value="${v}"${v==s.a.from?' selected':''}>${esc(n)}</option>`,g=here(),pp=[...new Set([g,...((()=>{try{return/^Africa/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}})()?[...AF,...AS]:[...AS,...AF])].filter(Boolean))];
@@ -349,7 +384,8 @@ function ask(focus){
   if(focus)$('ask').querySelector('h2').focus({preventScroll:true});
 }
 function stub(){
-  $('cf').textContent=s.a.from||'···';const d=to();$('ct').textContent=!d.length?'···':d[0]=='any'?'?':d[0].toUpperCase()+(d.length>1?'+'+(d.length-1):'');
+  $('cf').textContent=s.a.from||'···';const d=to();$('ct').textContent=!d.length?'···':d[0]=='any'?'?':d[0].toUpperCase()+(d.length>1?'+'+(d.length-1):'');$('ct').style.fontSize=d.length>1?'34px':'';
+  $('ico').innerHTML=s.a.field?ICO[s.a.field].map(icon).join(''):'';
   $('sum').innerHTML=qs().map(k=>`<div><dt>${S[k][K()]}</dt><dd>${esc(val(k)||'–')}</dd></div>`).join('');
 }
 function message(g){
