@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GateToEU route finder</title>
+<meta name="claude:search" content="A study-abroad route finder for international students. The visitor says where they are from, where they want to go, their field, languages and budget, and gets ranked study routes in Europe, the UK, the US, Türkiye and Moldova with example fees, steps and warnings, then sends the summary with contact details. Looks like a boarding pass on a cobalt field. English, Urdu, Bengali, Hindi, Russian and Turkish. Also: student immigration quiz, university matcher, admissions lead form.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600;800&family=Noto+Sans+Bengali:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Sofia+Sans+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#1746c7,#0c1f66);--paper:light-dark(#fff,#16203f);--ink:light-dark(#10183a,#eef1ff);--soft:light-dark(#4c557c,#b3bde4);--line:light-dark(#d5dbf2,#34406e);--hot:#ff5a3c;--pick:light-dark(#e9eeff,#26346b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.55 "Golos Text","Noto Sans Arabic","Noto Sans Bengali","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Noto Sans Arabic","Noto Sans Bengali","Noto Sans Devanagari","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+:is(:lang(ur),:lang(bn),:lang(hi)) :is(h1,h2,h3){line-height:1.35}[dir=rtl] .route svg{transform:scaleX(-1)}
+p{margin:0}button,select,input{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{color:#fff;padding:16px max(5vw,16px)}header .in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+header .big{font-size:26px}#langs{display:flex;flex-wrap:wrap;gap:2px}
+#langs button{background:none;border:0;color:#fff;padding:0 10px;font-weight:600}#langs [aria-pressed=true]{background:#fff;color:#1746c7}
+#top{padding-top:12px}#top h1{color:#fff;font-size:clamp(34px,5.4vw,52px)}#top .lead{color:#dfe6ff;margin:10px 0 24px;max-width:58ch}
+.pass{background:var(--paper);border-radius:16px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.ask{padding:clamp(20px,3vw,36px);min-height:400px;display:flex;flex-direction:column}
+.stub{border-inline-start:3px dashed var(--field);padding:clamp(20px,3vw,32px);position:relative}
+.stub::before,.stub::after{content:"";position:absolute;inset-inline-start:-15px;width:27px;height:27px;border-radius:50%;background:var(--field)}
+.stub::before{top:-14px}.stub::after{bottom:-14px}
+.route{display:flex;align-items:center;gap:10px;margin-bottom:18px}.route .big{font-size:46px}.route svg{flex:1;height:26px;color:var(--hot)}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0;font-size:15px}
+dt{color:var(--soft)}dd{margin:0;text-align:end;font-weight:600}
+.count{color:var(--soft);font-size:14px}.ask h2{font-size:clamp(26px,3.4vw,34px);margin:4px 0 18px}.ask h2:focus{outline:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opts button{background:none;border:2px solid var(--line);padding:11px 14px;text-align:start;font-weight:500;line-height:1.35}
+.opts button:hover{border-color:var(--hot)}.opts [aria-pressed=true]{background:var(--pick);border-color:var(--hot)}
+.bar{margin-top:auto;padding-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:var(--hot);color:#1b0a05;border:0;padding:10px 22px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.ghost{background:none;border:2px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.45;cursor:default}
+select,input{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
+@media(max-width:680px){.pass{grid-template-columns:minmax(0,1fr)}.stub{border-inline-start:0;border-top:3px dashed var(--field)}.stub::before,.stub::after{top:-15px;bottom:auto}.stub::before{inset-inline-start:-14px}.stub::after{inset-inline-start:auto;inset-inline-end:-14px}.ask{min-height:340px}}
+</style>
+<header><div class="in"><span class="big">GateToEU</span><div id="langs"></div></div></header>
+<main>
+<section class="band" id="top"><div class="in">
+<h1 data-t="title">Find the study route that fits you</h1>
+<p class="lead" data-t="lead">Tell us where you are and where you want to go. You get the routes that suit you, what they cost and what to watch out for.</p>
+<div class="pass">
+<div class="ask" id="ask"></div>
+<div class="stub"><div class="route"><span class="big" id="cf">···</span>
+<svg viewBox="0 0 120 26" aria-hidden="true"><path d="M0 13h42M78 13h42" stroke="currentColor" stroke-width="3" stroke-dasharray="3 7"/><path fill="currentColor" d="M46 11.5h9L51 2h4l9 9.500h8q4 0 4 1.500t-4 1.500h-8L55 24h-4l4-9.500h-9l-3 4h-2l1.500-5.500L41 7.500h2z"/></svg>
+<span class="big" id="ct">···</span></div><dl id="sum"></dl></div>
+</div></div></section>
+
+<style>
+#res{background:light-dark(#fff,#0b1330)}#res h2{font-size:clamp(30px,4vw,42px)}#res .lead{color:var(--soft);margin:8px 0 26px;max-width:65ch}
+.r{border-top:3px solid var(--ink);padding:20px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:12px 36px}
+.r h3{font-size:30px}.r .tag{display:inline-block;background:var(--hot);color:#1b0a05;font-weight:600;font-size:14px;padding:2px 10px;border-radius:4px;margin-bottom:8px}
+.fee{font-size:34px;margin-top:12px}.small{font-size:14px;color:var(--soft)}
+.r ul,.r ol{margin:4px 0 14px;padding-inline-start:20px}.r b{font-weight:600}
+.send{background:var(--field);color:#fff;border-radius:16px;padding:clamp(20px,3vw,36px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
+.send label{display:block;font-weight:600;margin:14px 0 6px}.send input,.send select{color:var(--ink);border-color:transparent}
+.send .small{color:#dfe6ff}#msg{white-space:pre-wrap;background:var(--paper);color:var(--ink);border-radius:8px;padding:16px;font-size:15px;overflow-wrap:anywhere}
+.send .ghost{border-color:#fff;color:#fff}
+@media(max-width:680px){.r,.send{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="res" hidden><div class="in">
+<h2 data-t="rTitle" tabindex="-1" id="rh"></h2><p class="lead" data-t="rLead"></p><div id="list"></div>
+<form class="send" id="lead" name="lead" method="POST" data-netlify="true" netlify-honeypot="bot-field"><div><h2 data-t="sTitle"></h2><p data-t="sText" style="margin-top:8px"></p>
+<input type="hidden" name="form-name" value="lead"><p hidden><input name="bot-field" tabindex="-1" autocomplete="off"></p>
+<label for="nm" data-t="name"></label><input id="nm" name="name" autocomplete="name" maxlength="80">
+<label for="ct2" data-t="contact"></label><input id="ct2" name="contact" autocomplete="tel" maxlength="120" dir="ltr">
+<label for="st" data-t="start"></label><select id="st" name="start"></select>
+<input type="hidden" name="country" id="fc"><input type="hidden" name="destination" id="fd"><textarea name="summary" id="fs" hidden></textarea>
+<div class="bar"><button class="btn" id="go2" data-t="send"></button><a class="btn ghost" id="wa" target="_blank" rel="noopener" data-t="wa" hidden></a></div><p id="stat" role="status" style="margin-top:12px;font-weight:600"></p>
+</div><div><p style="font-weight:600;margin-bottom:8px" data-t="prev"></p><div id="msg"></div><p class="small" style="margin-top:10px" data-t="priv"></p></div></form>
+</div></section>
+
+<style>
+#how{color:#fff}#how h2{font-size:clamp(28px,4vw,40px);margin-bottom:20px}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px}#steps div{border-top:3px solid var(--hot);padding-top:12px}#steps h3{font-size:24px;margin-bottom:6px}#steps p{color:#dfe6ff}
+footer{background:light-dark(#10183a,#070c22);color:#dfe6ff;font-size:14px}footer p{max-width:80ch;margin-bottom:10px}footer a{color:#fff}
+</style>
+<section class="band" id="how"><div class="in"><h2 data-t="hTitle">What we do with you</h2><div id="steps"></div></div></section>
+</main>
+<footer class="band"><div class="in"><p data-t="f1"></p><p data-t="f2"></p></div></footer>
+
+<script>
+{
+/* WhatsApp number that receives students: digits only with country code. Empty = the WhatsApp button stays hidden. */
+const WHATSAPP='';
+const $=i=>document.getElementById(i);
+const CC='AF AL DZ AD AO AR AM AU AT AZ BH BD BY BE BJ BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DO EC EG SV GQ ER EE SZ ET FI FR GA GM GE DE GH GR GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE XK KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MR MU MX MD MC MN ME MA MZ MM NA NP NL NZ NI NE NG MK NO OM PK PS PA PY PE PH PL PT QA RO RU RW SA SN RS SC SL SG SK SI SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TT TN TR TM UG UA AE GB US UY UZ VE VN YE ZM ZW'.split(' ');
+const EU='AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE'.split(' ');
+/* Order in every list: en, ru, tr, ur, bn, hi */
+const G=['en','ru','tr','ur','bn','hi'];
+const L={en:['EN','English'],ur:['اردو','Urdu'],bn:['বাংলা','Bengali'],hi:['हिन्दी','Hindi'],ru:['RU','Русский'],tr:['TR','Türkçe']};
+const Q={
+from:['Where are you from?','Откуда вы?','Hangi ülkedensiniz?','آپ کس ملک سے ہیں؟','আপনি কোন দেশ থেকে?','आप किस देश से हैं?'],
+to:['Where do you want to go?','Куда хотите поехать?','Nereye gitmek istiyorsunuz?','آپ کہاں جانا چاہتے ہیں؟','আপনি কোথায় যেতে চান?','आप कहाँ जाना चाहते हैं?'],
+goal:['What matters most to you?','Что для вас важнее всего?','Sizin için en önemlisi ne?','آپ کے لیے سب سے اہم کیا ہے؟','আপনার কাছে সবচেয়ে জরুরি কী?','आपके लिए सबसे ज़रूरी क्या है?'],
+level:['Which degree do you want?','Какая ступень обучения?','Hangi düzeyde okuyacaksınız?','آپ کون سی ڈگری چاہتے ہیں؟','আপনি কোন ডিগ্রি চান?','आप कौन सी डिग्री चाहते हैं?'],
+field:['Which field?','Какое направление?','Hangi alan?','کون سا شعبہ؟','কোন বিষয়?','कौन सा विषय?'],
+lang:['Which language can you study in?','На каком языке вы можете учиться?','Hangi dilde okuyabilirsiniz?','آپ کس زبان میں پڑھ سکتے ہیں؟','আপনি কোন ভাষায় পড়তে পারবেন?','आप किस भाषा में पढ़ सकते हैं?'],
+money:['How much can you pay for tuition per year?','Сколько вы готовы платить за учёбу в год?','Yılda ne kadar okul ücreti ödeyebilirsiniz?','آپ سالانہ کتنی فیس دے سکتے ہیں؟','বছরে কত টিউশন ফি দিতে পারবেন?','आप साल में कितनी फ़ीस दे सकते हैं?'],
+exam:['Would you sit an entrance exam?','Готовы сдавать вступительный экзамен?','Giriş sınavına girer misiniz?','کیا آپ داخلہ امتحان دیں گے؟','আপনি কি ভর্তি পরীক্ষা দেবেন?','क्या आप प्रवेश परीक्षा देंगे?']};
+const S={
+from:['From','Откуда','Nereden','کہاں سے','কোথা থেকে','कहाँ से'],to:['To','Куда','Nereye','کہاں','কোথায়','कहाँ'],
+goal:['Priority','Главное','Öncelik','ترجیح','অগ্রাধিকার','प्राथमिकता'],level:['Degree','Ступень','Düzey','ڈگری','ডিগ্রি','डिग्री'],
+field:['Field','Направление','Alan','شعبہ','বিষয়','विषय'],lang:['Language','Язык','Dil','زبان','ভাষা','भाषा'],
+money:['Tuition budget','Бюджет в год','Yıllık bütçe','سالانہ بجٹ','বার্ষিক বাজেট','सालाना बजट'],exam:['Entrance exam','Экзамен','Giriş sınavı','داخلہ امتحان','ভর্তি পরীক্ষা','प्रवेश परीक्षा']};
+const upto=(n,m)=>[`Up to €${n}`,`До ${m} €`,`En çok ${m.replace(' ','.')} €`,`€${n} تک`,`€${n} পর্যন্ত`,`€${n} तक`];
+const O={
+to:{eu:['Europe (EU), any country','Европа (ЕС), любая страна','Avrupa (AB), ülke fark etmez','یورپ (EU)، کوئی بھی ملک','ইউরোপ (EU), যেকোনো দেশ','यूरोप (EU), कोई भी देश'],
+uk:['United Kingdom','Великобритания','İngiltere','برطانیہ','যুক্তরাজ্য','यूनाइटेड किंगडम'],us:['United States','США','ABD','امریکہ','যুক্তরাষ্ট্র','अमेरिका'],
+de:['Germany','Германия','Almanya','جرمنی','জার্মানি','जर्मनी'],it:['Italy','Италия','İtalya','اٹلی','ইতালি','इटली'],
+tr:['Türkiye','Турция','Türkiye','ترکیہ','তুরস্ক','तुर्किये'],ro:['Romania','Румыния','Romanya','رومانیہ','রোমানিয়া','रोमानिया'],md:['Moldova','Молдова','Moldova','مالدووا','মলদোভা','मोल्दोवा'],
+any:['Not sure yet','Пока не знаю','Henüz bilmiyorum','ابھی معلوم نہیں','এখনও ঠিক করিনি','अभी तय नहीं']},
+goal:{cheap:['The lowest cost','Минимальная стоимость','En düşük maliyet','سب سے کم خرچ','সবচেয়ে কম খরচ','सबसे कम खर्च'],
+after:['Finding work after I graduate','Найти работу после выпуска','Mezun olunca iş bulmak','ڈگری کے بعد نوکری','পড়া শেষে চাকরি','पढ़ाई के बाद नौकरी'],
+during:['Working while I study','Работать во время учёбы','Okurken çalışmak','پڑھائی کے ساتھ کام','পড়ার পাশাপাশি কাজ','पढ़ाई के साथ काम'],
+eu:['A degree from an EU country','Диплом страны ЕС','AB ülkesinden diploma','یورپی یونین کی ڈگری','EU দেশের ডিগ্রি','EU देश की डिग्री']},
+level:{ba:['Bachelor, or medicine and dentistry','Бакалавриат, медицина или стоматология','Lisans, tıp veya diş hekimliği','بیچلر، یا میڈیسن اور ڈینٹسٹری','ব্যাচেলর, অথবা মেডিসিন ও ডেন্টিস্ট্রি','बैचलर, या मेडिसिन और डेंटिस्ट्री'],
+ma:["Master's",'Магистратура','Yüksek lisans','ماسٹرز','মাস্টার্স','मास्टर्स'],phd:['Doctorate','Докторантура','Doktora','پی ایچ ڈی','পিএইচডি','पीएचडी']},
+field:{med:['Medicine','Медицина','Tıp','میڈیسن','মেডিসিন','मेडिसिन'],eng:['Engineering and IT','Инженерия и IT','Mühendislik ve bilişim','انجینئرنگ اور آئی ٹی','ইঞ্জিনিয়ারিং ও আইটি','इंजीनियरिंग और आईटी'],
+bus:['Business and economics','Бизнес и экономика','İşletme ve ekonomi','بزنس اور معاشیات','ব্যবসা ও অর্থনীতি','बिज़नेस और अर्थशास्त्र'],den:['Dentistry','Стоматология','Diş hekimliği','ڈینٹسٹری','ডেন্টিস্ট্রি','डेंटिस्ट्री'],
+pha:['Pharmacy','Фармация','Eczacılık','فارمیسی','ফার্মেসি','फार्मेसी'],oth:['Something else','Другое','Başka bir alan','کوئی اور','অন্য কিছু','कुछ और']},
+lang:{en:['English','Английский','İngilizce','انگریزی','ইংরেজি','अंग्रेज़ी'],tr:['Turkish','Турецкий','Türkçe','ترکی','তুর্কি','तुर्की'],ru:['Russian','Русский','Rusça','روسی','রুশ','रूसी'],
+ro:['Romanian','Румынский','Rumence','رومانیائی','রোমানিয়ান','रोमानियाई'],de:['German','Немецкий','Almanca','جرمن','জার্মান','जर्मन'],it:['Italian','Итальянский','İtalyanca','اطالوی','ইতালীয়','इतालवी'],
+fr:['French','Французский','Fransızca','فرانسیسی','ফরাসি','फ़्रेंच'],no:['None of these yet','Пока ни на одном','Henüz hiçbiri','ابھی کوئی نہیں','এখনও কোনোটি নয়','अभी कोई नहीं']},
+money:{2500:upto('2,500','2 500'),5000:upto('5,000','5 000'),10000:upto('10,000','10 000'),20000:upto('20,000','20 000'),99999:['More than €20,000','Больше 20 000 €','20.000 € üstü','€20,000 سے زیادہ','€20,000 এর বেশি','€20,000 से ज़्यादा']},
+exam:{yes:['Yes, or I have a score','Да, или уже есть результат','Evet, ya da puanım var','جی ہاں، یا میرا اسکور موجود ہے','হ্যাঁ, অথবা আমার স্কোর আছে','हाँ, या मेरा स्कोर है'],no:['I would rather not','Лучше без экзамена','Sınavsız olsun','بغیر امتحان بہتر','পরীক্ষা ছাড়া হলে ভালো','बिना परीक्षा बेहतर']}};
+const T={
+title:['Find the study route that fits you','Найдите свой путь к учёбе за границей','Size uyan yurt dışı eğitim yolunu bulun','بیرون ملک تعلیم کا اپنا راستہ تلاش کریں','বিদেশে পড়ার সঠিক পথ খুঁজুন','विदेश में पढ़ाई का सही रास्ता खोजें'],
+lead:['Tell us where you are and where you want to go. See what suits you, what it costs and what to watch out for.','Скажите, откуда вы и куда хотите поехать. Вы увидите, что вам подходит, сколько это стоит и на что обратить внимание.','Nereden geldiğinizi ve nereye gitmek istediğinizi söyleyin. Size uyanı, ücretini ve dikkat edilecekleri görün.','بتائیں آپ کہاں سے ہیں اور کہاں جانا چاہتے ہیں۔ دیکھیں کیا مناسب ہے، خرچ کتنا ہے اور کن باتوں کا خیال رکھنا ہے۔','বলুন আপনি কোথা থেকে এবং কোথায় যেতে চান। দেখুন কোনটি মানানসই, খরচ কত এবং কী খেয়াল রাখবেন।','बताइए आप कहाँ से हैं और कहाँ जाना चाहते हैं। देखिए क्या सही रहेगा, खर्च कितना है और किन बातों का ध्यान रखें।'],
+pick:['Choose a country','Выберите страну','Ülke seçin','ملک منتخب کریں','দেশ বেছে নিন','देश चुनें'],
+pop:['Most common','Чаще всего','En çok seçilenler','سب سے عام','সবচেয়ে বেশি','सबसे आम'],all:['All countries','Все страны','Bütün ülkeler','تمام ممالک','সব দেশ','सभी देश'],
+guess:['Set from your device. Change it if it is wrong.','Определено по вашему устройству. Измените, если неверно.','Cihazınıza göre seçildi. Yanlışsa değiştirin.','آپ کے آلے کے مطابق چنا گیا۔ غلط ہو تو بدل دیں۔','আপনার ডিভাইস থেকে নেওয়া। ভুল হলে বদলান।','आपके डिवाइस से लिया गया। गलत हो तो बदलें।'],
+next:['Continue','Далее','Devam','آگے','পরবর্তী','आगे'],back:['Back','Назад','Geri','واپس','পিছনে','पीछे'],
+of:['Question {a} of {b}','Вопрос {a} из {b}','Soru {a} / {b}','سوال {a} / {b}','প্রশ্ন {a} / {b}','सवाल {a} / {b}'],
+done:['Your pass is ready','Ваш билет готов','Biletiniz hazır','آپ کا پاس تیار ہے','আপনার পাস তৈরি','आपका पास तैयार है'],
+doneT:['We compared your answers with every route in this tool.','Мы сравнили ваши ответы со всеми вариантами в этом сервисе.','Cevaplarınızı buradaki bütün yollarla karşılaştırdık.','ہم نے آپ کے جوابات کا تمام راستوں سے موازنہ کیا۔','আপনার উত্তর সব পথের সঙ্গে মিলিয়ে দেখেছি।','हमने आपके जवाब सभी रास्तों से मिलाए।'],
+see:['See my routes','Показать варианты','Yollarımı göster','میرے راستے دکھائیں','আমার পথ দেখুন','मेरे रास्ते दिखाएँ'],again:['Start again','Начать заново','Baştan başla','دوبارہ شروع کریں','আবার শুরু করুন','फिर से शुरू करें'],
+rTitle:['Your routes, best fit first','Ваши варианты, лучший сверху','Size uyan yollar, en uygunu üstte','آپ کے راستے، بہترین سب سے اوپر','আপনার পথ, সেরাটি আগে','आपके रास्ते, सबसे सही पहले'],
+rLead:['Ranked by your own answers. Fees are published examples, mostly for 2026-27, and they change. We confirm the exact programme and fee when you contact us.','Порядок зависит только от ваших ответов. Цены: опубликованные примеры, в основном на 2026-27 год, они меняются. Точную программу и цену сообщим, когда вы нам напишете.','Sıralama cevaplarınıza göredir. Ücretler çoğu 2026-27 için yayımlanmış örneklerdir ve değişir. Kesin programı ve ücreti bize yazınca bildiririz.','ترتیب آپ کے جوابات کے مطابق ہے۔ فیسیں شائع شدہ مثالیں ہیں، زیادہ تر 2026-27 کی، اور بدلتی رہتی ہیں۔ درست پروگرام اور فیس آپ کے رابطے پر بتائیں گے۔','আপনার উত্তর অনুযায়ী সাজানো। ফি প্রকাশিত উদাহরণ, বেশিরভাগ ২০২৬-২৭ সালের, এবং বদলায়। যোগাযোগ করলে সঠিক প্রোগ্রাম ও ফি জানাব।','क्रम आपके जवाबों के अनुसार है। फ़ीस प्रकाशित उदाहरण हैं, ज़्यादातर 2026-27 के, और बदलती रहती हैं। संपर्क करने पर सही प्रोग्राम और फ़ीस बताएँगे।'],
+best:['Best fit','Лучший вариант','En uygun','بہترین','সেরা','सबसे सही'],fee:['tuition per year, example','за учёбу в год, пример','yıllık okul ücreti, örnek','سالانہ فیس، مثال','বছরে টিউশন, উদাহরণ','सालाना फ़ीस, उदाहरण'],
+why:['Why it fits','Почему подходит','Neden uygun','کیوں مناسب ہے','কেন মানানসই','क्यों सही है'],watch:['Watch out for','Обратите внимание','Dikkat','خیال رکھیں','খেয়াল রাখুন','ध्यान रखें'],steps:['How it goes','Как это проходит','Nasıl ilerler','طریقہ کار','যেভাবে এগোয়','कैसे होगा'],
+feeOther:["Bachelor example. Master's and doctorate fees differ.",'Пример для бакалавриата. Магистратура и докторантура стоят иначе.','Lisans örneğidir. Yüksek lisans ve doktora farklıdır.','بیچلر کی مثال۔ ماسٹرز اور پی ایچ ڈی کی فیس مختلف ہے۔','ব্যাচেলরের উদাহরণ। মাস্টার্স ও পিএইচডির ফি আলাদা।','बैचलर का उदाहरण। मास्टर्स और पीएचडी की फ़ीस अलग है।'],
+ask:['Ask us for the fee','Цену уточните у нас','Ücreti bize sorun','فیس ہم سے پوچھیں','ফি আমাদের কাছে জানুন','फ़ीस हमसे पूछें'],
+sTitle:['Get your university options','Получите список университетов','Size uygun üniversiteleri öğrenin','اپنے لیے یونیورسٹیاں جانیں','আপনার উপযুক্ত বিশ্ববিদ্যালয় জানুন','अपने लिए यूनिवर्सिटी विकल्प पाएँ'],
+sText:['Send us your pass. We check which universities we can offer you, then write back with the names, the fee and the documents you need. It is free for you.','Отправьте нам свой билет. Мы проверим, какие университеты можем предложить, и напишем названия, цену и список документов. Для вас это бесплатно.','Biletinizi gönderin. Size önerebileceğimiz üniversitelere bakıp adlarını, ücretini ve gereken belgeleri yazalım. Sizin için ücretsizdir.','اپنا پاس بھیجیں۔ ہم دیکھیں گے کہ کون سی یونیورسٹیاں پیش کر سکتے ہیں، پھر نام، فیس اور ضروری کاغذات لکھیں گے۔ آپ کے لیے مفت ہے۔','আপনার পাস পাঠান। কোন বিশ্ববিদ্যালয় দিতে পারি দেখে নাম, ফি ও দরকারি কাগজপত্র জানাব। আপনার জন্য বিনামূল্যে।','अपना पास भेजें। हम देखेंगे कौन सी यूनिवर्सिटी दे सकते हैं, फिर नाम, फ़ीस और ज़रूरी दस्तावेज़ लिखेंगे। आपके लिए मुफ़्त है।'],
+name:['Your name','Ваше имя','Adınız','آپ کا نام','আপনার নাম','आपका नाम'],contact:['WhatsApp number or email','Номер WhatsApp или email','WhatsApp numarası veya e-posta','واٹس ایپ نمبر یا ای میل','হোয়াটসঅ্যাপ নম্বর বা ইমেইল','व्हाट्सएप नंबर या ईमेल'],
+start:['When do you want to start?','Когда хотите начать?','Ne zaman başlamak istiyorsunuz?','آپ کب شروع کرنا چاہتے ہیں؟','কবে শুরু করতে চান?','आप कब शुरू करना चाहते हैं?'],
+send:['Send my pass','Отправить билет','Biletimi gönder','میرا پاس بھیجیں','আমার পাস পাঠান','मेरा पास भेजें'],wa:['WhatsApp','WhatsApp','WhatsApp','WhatsApp','WhatsApp','WhatsApp'],
+sent:['Received. We will write to you.','Получено. Мы вам напишем.','Bize ulaştı. Size yazacağız.','موصول ہو گیا۔ ہم آپ کو لکھیں گے۔','পেয়েছি। আমরা আপনাকে লিখব।','मिल गया। हम आपको लिखेंगे।'],
+soon:['We start taking applications soon. Please come back in a few days.','Скоро начнём принимать заявки. Загляните через несколько дней.','Başvuru almaya yakında başlıyoruz. Birkaç gün sonra tekrar bakın.','ہم جلد درخواستیں لینا شروع کریں گے۔ چند دن بعد دوبارہ دیکھیں۔','শীঘ্রই আবেদন নেওয়া শুরু হবে। কয়েক দিন পরে আবার দেখুন।','हम जल्द आवेदन लेना शुरू करेंगे। कुछ दिन बाद फिर देखें।'],
+fail:['It was not sent. Check your connection and try again.','Не отправлено. Проверьте связь и попробуйте снова.','Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.','نہیں بھیجا جا سکا۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔','পাঠানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।','नहीं भेजा जा सका। कनेक्शन देखकर फिर कोशिश करें।'],
+need:['Please write your name and a WhatsApp number or email.','Укажите имя и номер WhatsApp или email.','Lütfen adınızı ve WhatsApp numaranızı veya e-postanızı yazın.','براہ کرم نام اور واٹس ایپ نمبر یا ای میل لکھیں۔','নাম এবং হোয়াটসঅ্যাপ নম্বর বা ইমেইল লিখুন।','कृपया नाम और व्हाट्सएप नंबर या ईमेल लिखें।'],
+prev:['What we receive','Что мы получим','Bize ulaşacak bilgiler','ہمیں یہ ملے گا','আমরা যা পাব','हमें यह मिलेगा'],
+priv:['We get this only when you press send, and use it to answer you about studying. Ask us any time to delete it. If you are under 18, send it together with a parent.','Мы получим это, только если вы нажмёте «Отправить», и используем, чтобы ответить вам об учёбе. Можно в любой момент попросить удалить. Если вам нет 18 лет, отправляйте вместе с родителями.','Bilgiler yalnızca gönder derseniz bize gelir ve eğitiminiz için size dönmekte kullanılır. İstediğiniz an silinmesini isteyebilirsiniz. 18 yaşından küçükseniz ailenizle birlikte gönderin.','یہ معلومات صرف بھیجنے پر ہمیں ملتی ہیں اور آپ کو تعلیم کے بارے میں جواب دینے کے لیے استعمال ہوتی ہیں۔ آپ کبھی بھی حذف کروا سکتے ہیں۔ عمر 18 سال سے کم ہو تو والدین کے ساتھ بھیجیں۔','পাঠালে তবেই আমরা এটি পাই এবং পড়াশোনা নিয়ে উত্তর দিতে ব্যবহার করি। যেকোনো সময় মুছতে বলতে পারেন। বয়স ১৮-এর কম হলে অভিভাবকের সঙ্গে পাঠান।','भेजने पर ही यह हमें मिलता है और पढ़ाई के बारे में जवाब देने में काम आता है। आप कभी भी हटाने को कह सकते हैं। 18 से कम उम्र हो तो माता-पिता के साथ भेजें।'],
+hello:['Hello, I would like to study abroad.','Здравствуйте, хочу учиться за границей.','Merhaba, yurt dışında okumak istiyorum.','السلام علیکم، میں بیرون ملک پڑھنا چاہتا/چاہتی ہوں۔','হ্যালো, আমি বিদেশে পড়তে চাই।','नमस्ते, मैं विदेश में पढ़ना चाहता/चाहती हूँ।'],
+mine:['Best fit','Лучший вариант','En uygun yol','بہترین راستہ','সেরা পথ','सबसे सही रास्ता'],later:['Later','Позже','Daha sonra','بعد میں','পরে','बाद में'],
+hTitle:['What we do with you','Чем мы помогаем','Size nasıl yardımcı oluyoruz','ہم آپ کی کیسے مدد کرتے ہیں','আমরা যেভাবে সাহায্য করি','हम आपकी कैसे मदद करते हैं'],
+f1:['This tool gives general information, not legal or immigration advice. Universities decide on admission and state authorities decide on visas. No one can guarantee either. Rules were checked in December 2026. Always confirm visa rules on the official government site of the country.','Это общая информация, а не юридическая или миграционная консультация. О зачислении решает университет, о визе решает государство. Гарантировать это не может никто. Правила проверены в декабре 2026 года. Визовые правила всегда сверяйте на официальном сайте страны.','Bu araç genel bilgi verir, hukuki veya göçmenlik danışmanlığı değildir. Kabule üniversite, vizeye devlet karar verir. Bunları kimse garanti edemez. Kurallar Aralık 2026 itibarıyla kontrol edildi. Vize kurallarını ülkenin resmi sitesinden teyit edin.','یہ عمومی معلومات ہیں، قانونی یا امیگریشن مشورہ نہیں۔ داخلے کا فیصلہ یونیورسٹی اور ویزے کا فیصلہ حکومت کرتی ہے۔ کوئی اس کی ضمانت نہیں دے سکتا۔ قواعد دسمبر 2026 میں دیکھے گئے۔ ویزا قواعد ہمیشہ سرکاری ویب سائٹ پر دیکھیں۔','এটি সাধারণ তথ্য, আইনি বা ইমিগ্রেশন পরামর্শ নয়। ভর্তির সিদ্ধান্ত বিশ্ববিদ্যালয়ের, ভিসার সিদ্ধান্ত সরকারের। কেউ এর নিশ্চয়তা দিতে পারে না। নিয়মগুলো ডিসেম্বর ২০২৬-এ দেখা হয়েছে। ভিসার নিয়ম সরকারি সাইটে যাচাই করুন।','यह सामान्य जानकारी है, कानूनी या इमिग्रेशन सलाह नहीं। दाख़िले का फ़ैसला यूनिवर्सिटी और वीज़ा का फ़ैसला सरकार करती है। कोई इसकी गारंटी नहीं दे सकता। नियम दिसंबर 2026 में जाँचे गए। वीज़ा नियम हमेशा सरकारी साइट पर जाँचें।'],
+f2:['We may receive a commission from a university when a student enrols. It does not affect the ranking.','Университет может платить нам комиссию за зачисленного студента. На порядок вариантов это не влияет.','Öğrenci kayıt olduğunda üniversiteden komisyon alabiliriz. Bu, sıralamayı etkilemez.','طالب علم کے داخلے پر ہمیں یونیورسٹی سے کمیشن مل سکتا ہے۔ اس سے ترتیب پر اثر نہیں پڑتا۔','শিক্ষার্থী ভর্তি হলে বিশ্ববিদ্যালয় থেকে কমিশন পেতে পারি। এতে ক্রম বদলায় না।','छात्र के दाख़िले पर हमें यूनिवर्सिटी से कमीशन मिल सकता है। इससे क्रम पर असर नहीं पड़ता।']};
+const HOW=[
+[['University','We find a programme that fits your answers.'],['Университет','Подбираем программу по вашим ответам.'],['Üniversite','Cevaplarınıza uyan programı buluruz.'],['یونیورسٹی','آپ کے جوابات کے مطابق پروگرام ڈھونڈتے ہیں۔'],['বিশ্ববিদ্যালয়','আপনার উত্তর অনুযায়ী প্রোগ্রাম খুঁজি।'],['यूनिवर्सिटी','आपके जवाबों के अनुसार प्रोग्राम ढूँढते हैं।']],
+[['Application','We go through your documents and application with you.'],['Заявка','Вместе проверяем документы и заявку.'],['Başvuru','Belgelerinizi ve başvurunuzu birlikte tamamlarız.'],['درخواست','کاغذات اور درخواست آپ کے ساتھ مل کر دیکھتے ہیں۔'],['আবেদন','কাগজপত্র ও আবেদন একসঙ্গে দেখি।'],['आवेदन','दस्तावेज़ और आवेदन साथ में देखते हैं।']],
+[['After you arrive','In Türkiye and Moldova we help with the student permit file and housing.'],['После приезда','В Турции и Молдове помогаем с документами на ВНЖ и жильём.'],['Geldikten sonra','Türkiye ve Moldova’da öğrenci oturum dosyası ve konut için yardım ederiz.'],['پہنچنے کے بعد','ترکیہ اور مالدووا میں رہائشی اجازت نامے اور رہائش میں مدد کرتے ہیں۔'],['পৌঁছানোর পর','তুরস্ক ও মলদোভায় রেসিডেন্স পারমিট ও বাসস্থানে সাহায্য করি।'],['पहुँचने के बाद','तुर्किये और मोल्दोवा में रेज़िडेंस परमिट और रहने की जगह में मदद करते हैं।']]];
+const ST={
+offer:['Apply and receive an offer','Подать заявку и получить приглашение','Başvuru ve kabul mektubu','درخواست دیں اور داخلے کی پیشکش لیں','আবেদন করে অফার নিন','आवेदन करें और ऑफ़र पाएँ'],
+cas:['Pay the deposit and get your CAS number','Внести депозит и получить номер CAS','Depozito ödeyip CAS numarası alma','ڈپازٹ دیں اور CAS نمبر لیں','ডিপোজিট দিয়ে CAS নম্বর নিন','डिपॉज़िट देकर CAS नंबर लें'],
+ukv:['Show your funds and apply for the Student visa','Показать средства и подать на студенческую визу','Paranızı gösterip öğrenci vizesine başvurma','رقم دکھائیں اور اسٹوڈنٹ ویزا کی درخواست دیں','টাকার প্রমাণ দিয়ে স্টুডেন্ট ভিসার আবেদন করুন','पैसे का प्रमाण देकर स्टूडेंट वीज़ा का आवेदन करें'],
+i20:['Show your funds and get the I-20 form','Показать средства и получить форму I-20','Paranızı gösterip I-20 formu alma','رقم دکھائیں اور I-20 فارم لیں','টাকার প্রমাণ দিয়ে I-20 ফর্ম নিন','पैसे का प्रमाण देकर I-20 फ़ॉर्म लें'],
+f1:['Attend the embassy interview for the F-1 visa','Собеседование в посольстве на визу F-1','F-1 vizesi için elçilik görüşmesi','F-1 ویزا کے لیے سفارت خانے میں انٹرویو','F-1 ভিসার জন্য দূতাবাসে সাক্ষাৎকার','F-1 वीज़ा के लिए दूतावास में इंटरव्यू'],
+block:['Put the living costs in a blocked account','Положить деньги на блокированный счёт','Yaşam giderini bloke hesaba yatırma','رہائشی خرچ بلاکڈ اکاؤنٹ میں رکھیں','জীবনযাত্রার খরচ ব্লকড অ্যাকাউন্টে রাখুন','रहने का खर्च ब्लॉक्ड अकाउंट में रखें'],
+nat:['Apply for the national student visa','Подать на национальную студенческую визу','Ulusal öğrenci vizesine başvurma','نیشنل اسٹوڈنٹ ویزا کی درخواست','ন্যাশনাল স্টুডেন্ট ভিসার আবেদন','नेशनल स्टूडेंट वीज़ा का आवेदन'],
+uni:['Pre-enrol on the state Universitaly portal','Предварительная запись на портале Universitaly','Devletin Universitaly portalında ön kayıt','سرکاری Universitaly پورٹل پر پری انرولمنٹ','সরকারি Universitaly পোর্টালে প্রি-এনরোলমেন্ট','सरकारी Universitaly पोर्टल पर प्री-एनरोलमेंट'],
+yos:['Sit TR-YÖS or use an accepted score such as SAT','Сдать TR-YÖS или использовать результат, например SAT','TR-YÖS sınavı veya SAT gibi kabul edilen puan','TR-YÖS دیں یا SAT جیسا قابل قبول اسکور','TR-YÖS দিন অথবা SAT-এর মতো গ্রহণযোগ্য স্কোর','TR-YÖS दें या SAT जैसा मान्य स्कोर'],
+pay:['Pay the first tuition instalment','Внести первый платёж за учёбу','İlk okul ücreti ödemesi','فیس کی پہلی قسط ادا کریں','টিউশনের প্রথম কিস্তি দিন','फ़ीस की पहली किस्त दें'],
+payyr:['Pay the first year, then apply for the D/SD study visa','Оплатить первый год, затем подать на визу D/SD','İlk yılı ödeyip D/SD öğrenci vizesine başvurma','پہلے سال کی فیس دیں، پھر D/SD ویزا کی درخواست','প্রথম বছরের ফি দিয়ে D/SD ভিসার আবেদন','पहले साल की फ़ीस देकर D/SD वीज़ा का आवेदन'],
+permit:['Get the student residence permit after you arrive','Оформить студенческий ВНЖ после приезда','Varınca öğrenci oturum izni alma','پہنچنے کے بعد رہائشی اجازت نامہ لیں','পৌঁছে স্টুডেন্ট রেসিডেন্স পারমিট নিন','पहुँचकर स्टूडेंट रेज़िडेंस परमिट लें'],
+reg:['Register your residence. No study visa needed','Зарегистрировать проживание. Учебная виза не нужна','İkamet kaydı. Öğrenci vizesi gerekmez','رہائش رجسٹر کریں۔ ویزا ضروری نہیں','বাসস্থান নিবন্ধন করুন। ভিসা লাগে না','निवास दर्ज करें। वीज़ा नहीं चाहिए']};
+/* n: approximate EUR for matching only; s: example shown to the student */
+const cl=k=>O.to[k];
+const st=['state university','государственный университет','devlet üniversitesi','سرکاری یونیورسٹی','সরকারি বিশ্ববিদ্যালয়','सरकारी यूनिवर्सिटी'],pv=['private university','частный университет','vakıf üniversitesi','نجی یونیورسٹی','বেসরকারি বিশ্ববিদ্যালয়','निजी यूनिवर्सिटी'];
+const R={
+uk:{c:'uk',name:cl('uk'),langs:['en'],steps:['offer','cas','ukv'],fee:{med:[55000,'£47,500+'],den:[58000,'£50,000+'],pha:[25000,''],eng:[16000,'£11,400-38,000'],bus:[13500,'£11,400-38,000'],oth:[13500,'£11,400-38,000']}},
+us:{c:'us',name:cl('us'),langs:['en'],steps:['offer','i20','f1'],fee:{med:[60000,''],den:[60000,''],pha:[35000,''],eng:[28000,'$32,730'],bus:[28000,'$32,730'],oth:[28000,'$32,730']}},
+de:{c:'de',name:cl('de'),langs:['de','en'],steps:['offer','block','nat'],fee:{med:[0,'€0'],den:[0,'€0'],pha:[0,'€0'],eng:[0,'€0'],bus:[0,'€0'],oth:[0,'€0']}},
+it:{c:'it',name:cl('it'),langs:['it','en'],steps:['offer','uni','nat'],fee:{med:[2500,'€900-4,000'],den:[2500,'€900-4,000'],pha:[2500,'€900-4,000'],eng:[2500,'€900-4,000'],bus:[2500,'€900-4,000'],oth:[2500,'€900-4,000']}},
+ro:{c:'ro',name:cl('ro'),langs:['en','ro','fr'],steps:['offer','payyr','permit'],fee:{med:[10000,'€10,000'],den:[10000,''],pha:[7000,''],eng:[2430,'€2,430+'],bus:[2500,''],oth:[2500,'']}},
+md:{c:'md',name:cl('md'),langs:['en','ro','ru','fr'],steps:['offer','pay','permit'],fee:{med:[6000,'€6,000'],den:[7000,'€7,000'],pha:[4000,'€4,000'],eng:[3000,'€2,300-3,000'],bus:[2300,'€2,300'],oth:[1800,'€1,800']}},
+trs:{c:'tr',name:cl('tr').map((x,i)=>x+(i==3?'، ':', ')+st[i]),langs:['tr'],steps:['yos','offer','permit'],fee:{med:[5500,'250,000 TL'],den:[5500,''],pha:[5500,''],eng:[700,'32,000 TL'],bus:[700,'32,000 TL'],oth:[700,'32,000 TL']}},
+trp:{c:'tr',name:cl('tr').map((x,i)=>x+(i==3?'، ':', ')+pv[i]),langs:['en','tr'],steps:['offer','pay','permit'],fee:{med:[20000,'$21,000-40,000'],den:[18500,'$20,000-36,000'],pha:[14000,'$15,000-18,000'],eng:[4500,'$4,750-6,500'],bus:[5000,''],oth:[5000,'']}}};
+const N={
+de0:['Free tuition is at most state universities. Private ones and some states charge a fee','Бесплатно в большинстве государственных вузов. Частные вузы и некоторые земли берут плату','Ücretsizlik çoğu devlet üniversitesi içindir. Özel üniversiteler ve bazı eyaletler ücret alır','مفت تعلیم اکثر سرکاری یونیورسٹیوں میں ہے۔ نجی یونیورسٹیاں اور کچھ ریاستیں فیس لیتی ہیں','বেশিরভাগ সরকারি বিশ্ববিদ্যালয়ে ফি নেই। বেসরকারি ও কিছু রাজ্যে ফি আছে','ज़्यादातर सरकारी यूनिवर्सिटी में फ़ीस नहीं है। निजी यूनिवर्सिटी और कुछ राज्य फ़ीस लेते हैं'],
+want:['It is the destination you chose','Это выбранное вами направление','Seçtiğiniz yer','یہ آپ کی منتخب منزل ہے','এটি আপনার বেছে নেওয়া গন্তব্য','यह आपकी चुनी हुई जगह है'],
+ok:['The example fee can fit your budget','Стоимость в примере может уложиться в бюджет','Örnek ücret bütçenize uyabilir','مثالی فیس آپ کے بجٹ میں آ سکتی ہے','উদাহরণের ফি আপনার বাজেটে মিলতে পারে','उदाहरण फ़ीस आपके बजट में आ सकती है'],
+over:['Tuition is likely above your budget','Стоимость, скорее всего, выше бюджета','Ücret büyük ihtimalle bütçenizin üstünde','فیس غالباً بجٹ سے زیادہ ہے','ফি সম্ভবত বাজেটের বেশি','फ़ीस शायद बजट से ज़्यादा है'],
+lang:['Programmes exist in a language you know','Есть программы на знакомом вам языке','Bildiğiniz dilde programlar var','آپ کی زبان میں پروگرام موجود ہیں','আপনার জানা ভাষায় প্রোগ্রাম আছে','आपकी जानी भाषा में प्रोग्राम हैं'],
+prep:['You may need a language preparatory year first','Возможно, сначала понадобится языковая подготовка','Önce dil hazırlık yılı gerekebilir','پہلے زبان کا تیاری سال درکار ہو سکتا ہے','আগে ভাষা প্রস্তুতি বছর লাগতে পারে','पहले भाषा तैयारी वर्ष लग सकता है'],
+rus:['Ask us which programmes have Russian groups','Уточните у нас, где есть русские группы','Rusça grubu olan programları bize sorun','روسی گروپ والے پروگرام ہم سے پوچھیں','রুশ গ্রুপ আছে কোন প্রোগ্রামে, জানতে চান','रूसी समूह वाले प्रोग्राम हमसे पूछें'],
+ex:['You are ready for the entrance exam','Вы готовы к вступительному экзамену','Giriş sınavına hazırsınız','آپ داخلہ امتحان کے لیے تیار ہیں','আপনি ভর্তি পরীক্ষার জন্য প্রস্তুত','आप प्रवेश परीक्षा के लिए तैयार हैं'],
+exno:['Most state universities ask for TR-YÖS or a similar score','Большинство государственных вузов требуют TR-YÖS или похожий экзамен','Devlet üniversitelerinin çoğu TR-YÖS veya benzeri puan ister','اکثر سرکاری یونیورسٹیاں TR-YÖS یا ایسا اسکور مانگتی ہیں','বেশিরভাগ সরকারি বিশ্ববিদ্যালয় TR-YÖS বা এমন স্কোর চায়','ज़्यादातर सरकारी यूनिवर्सिटी TR-YÖS या ऐसा स्कोर माँगती हैं'],
+noex:['Private universities generally do not ask for TR-YÖS','Частные вузы обычно не требуют TR-YÖS','Vakıf üniversiteleri genelde TR-YÖS istemez','نجی یونیورسٹیاں عموماً TR-YÖS نہیں مانگتیں','বেসরকারি বিশ্ববিদ্যালয় সাধারণত TR-YÖS চায় না','निजी यूनिवर्सिटी आम तौर पर TR-YÖS नहीं माँगतीं'],
+imat:['Medicine in English at state universities needs the IMAT exam','Для медицины на английском в государственных вузах нужен IMAT','Devlet üniversitelerinde İngilizce tıp için IMAT sınavı gerekir','سرکاری یونیورسٹی میں انگریزی میڈیسن کے لیے IMAT امتحان ضروری ہے','সরকারি বিশ্ববিদ্যালয়ে ইংরেজিতে মেডিসিনের জন্য IMAT লাগে','सरकारी यूनिवर्सिटी में अंग्रेज़ी मेडिसिन के लिए IMAT चाहिए'],
+demed:['State medical degrees are taught in German and places are few','Медицина в государственных вузах на немецком, мест мало','Devlette tıp grubu Almanca okutulur ve kontenjan azdır','سرکاری میڈیکل ڈگریاں جرمن زبان میں ہیں اور نشستیں کم ہیں','সরকারি মেডিকেল ডিগ্রি জার্মান ভাষায়, আসন কম','सरकारी मेडिकल डिग्री जर्मन में है और सीटें कम हैं'],
+usmed:['Here you normally need a first degree before medicine or dentistry','Здесь медицина обычно начинается после первого диплома','Burada tıp ve diş hekimliği için genelde önce lisans gerekir','یہاں میڈیسن سے پہلے عموماً ایک ڈگری ضروری ہے','এখানে মেডিসিনের আগে সাধারণত একটি ডিগ্রি লাগে','यहाँ मेडिसिन से पहले आम तौर पर एक डिग्री चाहिए'],
+eud:['It is a degree from an EU country','Это диплом страны ЕС','Diploma AB ülkesindendir','یہ یورپی یونین کے ملک کی ڈگری ہے','এটি EU দেশের ডিগ্রি','यह EU देश की डिग्री है'],
+noeu:['The degree is not from an EU country','Это не диплом страны ЕС','Diploma AB ülkesinden olmaz','یہ یورپی یونین کی ڈگری نہیں','এটি EU দেশের ডিগ্রি নয়','यह EU देश की डिग्री नहीं है'],
+ukf:['You must also show living costs: £1,570 a month in London, £1,203 elsewhere, for up to 9 months','Нужно показать и средства на жизнь: £1,570 в месяц в Лондоне, £1,203 в других местах, до 9 месяцев','Yaşam gideri de gösterilir: Londra’da ayda £1.570, diğer yerlerde £1.203, en çok 9 ay','رہائشی خرچ بھی دکھانا ہوگا: لندن میں ماہانہ £1,570، باہر £1,203، زیادہ سے زیادہ 9 ماہ','থাকার খরচও দেখাতে হবে: লন্ডনে মাসে £1,570, বাইরে £1,203, সর্বোচ্চ ৯ মাস','रहने का खर्च भी दिखाना होगा: लंदन में £1,570 महीना, बाहर £1,203, अधिकतम 9 महीने'],
+def:['You must show €11,904 for one year of living costs','Нужно показать €11,904 на год жизни','Bir yıllık yaşam gideri için €11.904 gösterilir','ایک سال کے رہائشی خرچ کے لیے €11,904 دکھانا ہوگا','এক বছরের থাকার খরচ €11,904 দেখাতে হবে','एक साल के खर्च के लिए €11,904 दिखाना होगा'],
+itf:['You must show about €10,180 a year for living costs','Нужно показать около €10,180 в год на жизнь','Yıllık yaşam gideri için yaklaşık €10.180 gösterilir','سالانہ رہائشی خرچ کے لیے تقریباً €10,180 دکھانا ہوگا','বছরে থাকার খরচ প্রায় €10,180 দেখাতে হবে','रहने के लिए साल का लगभग €10,180 दिखाना होगा'],
+usf:['You must also show money for living costs, and every applicant should expect an interview','Нужно показать и средства на жизнь, будет собеседование','Yaşam gideri de gösterilir ve elçilik görüşmesi olur','رہائشی خرچ بھی دکھانا ہوگا اور انٹرویو ہوگا','থাকার খরচও দেখাতে হবে এবং সাক্ষাৎকার হবে','रहने का खर्च भी दिखाना होगा और इंटरव्यू होगा'],
+aps:['Applicants from your country may need an APS certificate first. Start early','Заявителям из вашей страны может сначала понадобиться сертификат APS','Ülkenizden başvuranlara önce APS belgesi gerekebilir. Erken başlayın','آپ کے ملک سے پہلے APS سرٹیفکیٹ درکار ہو سکتا ہے۔ جلد شروع کریں','আপনার দেশ থেকে আগে APS সনদ লাগতে পারে। আগে শুরু করুন','आपके देश से पहले APS सर्टिफ़िकेट लग सकता है। जल्दी शुरू करें'],
+dework:['Students can work 140 full days a year','Студенты могут работать 140 полных дней в году','Öğrenciler yılda 140 tam gün çalışabilir','طلبہ سال میں 140 پورے دن کام کر سکتے ہیں','শিক্ষার্থীরা বছরে ১৪০ পূর্ণ দিন কাজ করতে পারে','छात्र साल में 140 पूरे दिन काम कर सकते हैं'],
+itwork:['Students can work up to 20 hours a week','Студенты могут работать до 20 часов в неделю','Öğrenciler haftada 20 saate kadar çalışabilir','طلبہ ہفتے میں 20 گھنٹے تک کام کر سکتے ہیں','শিক্ষার্থীরা সপ্তাহে ২০ ঘণ্টা পর্যন্ত কাজ করতে পারে','छात्र हफ़्ते में 20 घंटे तक काम कर सकते हैं'],
+part:['Students with a study permit can work part-time without a work permit','Студенты с ВНЖ могут работать неполный день без разрешения','Öğrenci oturumuyla ayrı izin almadan yarı zamanlı çalışılabilir','طلبہ الگ اجازت کے بغیر جز وقتی کام کر سکتے ہیں','আলাদা অনুমতি ছাড়া খণ্ডকালীন কাজ করা যায়','अलग अनुमति के बिना पार्ट-टाइम काम कर सकते हैं'],
+trw:['You need a separate work permit to work as a student','Для работы во время учёбы нужно отдельное разрешение','Okurken çalışmak için ayrıca çalışma izni gerekir','پڑھائی کے دوران کام کے لیے الگ ورک پرمٹ ضروری ہے','পড়ার সময় কাজে আলাদা ওয়ার্ক পারমিট লাগে','पढ़ाई के दौरान काम के लिए अलग वर्क परमिट चाहिए'],
+wrk:['Work hours are limited by your visa. Do not plan to pay tuition from a job','Часы работы ограничены визой. Не рассчитывайте оплатить учёбу из зарплаты','Çalışma saati vizeyle sınırlıdır. Okul ücretini işten ödemeyi planlamayın','کام کے اوقات ویزے سے محدود ہیں۔ فیس نوکری سے دینے کا منصوبہ نہ بنائیں','কাজের সময় ভিসায় সীমিত। চাকরি থেকে ফি দেওয়ার পরিকল্পনা করবেন না','काम के घंटे वीज़ा से सीमित हैं। नौकरी से फ़ीस देने की योजना न बनाएँ'],
+uk18:['Bachelor and master graduates can stay 18 months to work, if they apply from 1 January 2027','После бакалавриата и магистратуры можно остаться на 18 месяцев при подаче с 1 января 2027 года','Lisans ve yüksek lisans mezunları 1 Ocak 2027’den itibaren başvurursa 18 ay kalıp çalışabilir','1 جنوری 2027 سے درخواست پر بیچلر اور ماسٹرز کے بعد 18 ماہ کام کر سکتے ہیں','১ জানুয়ারি ২০২৭ থেকে আবেদনে ব্যাচেলর ও মাস্টার্সের পর ১৮ মাস কাজ করা যায়','1 जनवरी 2027 से आवेदन पर बैचलर और मास्टर्स के बाद 18 महीने काम कर सकते हैं'],
+opt:['Graduates can work up to 12 months on OPT, and STEM graduates up to 24 more. These rules are under review','После выпуска можно работать до 12 месяцев по OPT, для STEM ещё до 24. Правила пересматриваются','Mezunlar OPT ile 12 ay, STEM mezunları 24 ay daha çalışabilir. Bu kurallar gözden geçiriliyor','OPT پر 12 ماہ تک اور STEM والے مزید 24 ماہ کام کر سکتے ہیں۔ یہ قواعد زیر غور ہیں','OPT-তে ১২ মাস, STEM হলে আরও ২৪ মাস কাজ করা যায়। নিয়মগুলো পর্যালোচনায় আছে','OPT पर 12 महीने, STEM वाले 24 महीने और काम कर सकते हैं। इन नियमों की समीक्षा चल रही है'],
+de18:['Graduates can stay up to 18 months to look for work','После выпуска можно остаться до 18 месяцев для поиска работы','Mezunlar iş aramak için 18 aya kadar kalabilir','ڈگری کے بعد نوکری کے لیے 18 ماہ تک رہ سکتے ہیں','চাকরি খুঁজতে ১৮ মাস পর্যন্ত থাকা যায়','नौकरी ढूँढने के लिए 18 महीने तक रह सकते हैं'],
+it12:['Graduates can stay up to 12 months to look for work','После выпуска можно остаться до 12 месяцев для поиска работы','Mezunlar iş aramak için 12 aya kadar kalabilir','ڈگری کے بعد نوکری کے لیے 12 ماہ تک رہ سکتے ہیں','চাকরি খুঁজতে ১২ মাস পর্যন্ত থাকা যায়','नौकरी ढूँढने के लिए 12 महीने तक रह सकते हैं'],
+ro9:['Graduates can extend their stay by 9 months to look for work','После выпуска можно продлить пребывание на 9 месяцев','Mezunlar iş aramak için 9 ay uzatma alabilir','ڈگری کے بعد نوکری کے لیے 9 ماہ کی توسیع مل سکتی ہے','চাকরি খুঁজতে ৯ মাস বাড়ানো যায়','नौकरी ढूँढने के लिए 9 महीने बढ़ा सकते हैं'],
+tr1:['Graduates can apply within 6 months for a one-time permit of up to 1 year','В течение 6 месяцев после выпуска можно запросить разовый ВНЖ до 1 года','Mezunlar 6 ay içinde başvurup bir defalık, en çok 1 yıllık izin alabilir','6 ماہ کے اندر درخواست پر ایک بار 1 سال تک کا اجازت نامہ مل سکتا ہے','৬ মাসের মধ্যে আবেদনে একবার ১ বছর পর্যন্ত পারমিট পাওয়া যায়','6 महीने में आवेदन पर एक बार 1 साल तक का परमिट मिल सकता है'],
+eeac:['As an EU or EEA citizen you study on the same terms as local students','Граждане ЕС и ЕЭЗ учатся на тех же условиях, что и местные','AB/AEA vatandaşı olarak yerli öğrencilerle aynı şartlarda okursunuz','EU/EEA شہری مقامی طلبہ جیسی شرائط پر پڑھتے ہیں','EU/EEA নাগরিক স্থানীয়দের মতো একই শর্তে পড়েন','EU/EEA नागरिक स्थानीय छात्रों जैसी शर्तों पर पढ़ते हैं'],
+mdc:['Ask us about places Romania reserves for Moldovan citizens','Спросите о местах, которые Румыния выделяет гражданам Молдовы','Romanya’nın Moldova vatandaşlarına ayırdığı yerleri bize sorun','مالدووا کے شہریوں کی مخصوص نشستوں کا پوچھیں','মলদোভার নাগরিকদের সংরক্ষিত আসন সম্পর্কে জানতে চান','मोल्दोवा के नागरिकों की आरक्षित सीटों के बारे में पूछें'],
+rou:['Citizens of Romania and Ukraine have a separate fee at some universities','Для граждан Румынии и Украины в части вузов другая цена','Bazı üniversitelerde Romanya ve Ukrayna vatandaşlarının ücreti farklıdır','رومانیہ اور یوکرین کے شہریوں کی فیس مختلف ہو سکتی ہے','রোমানিয়া ও ইউক্রেনের নাগরিকদের ফি আলাদা হতে পারে','रोमानिया और यूक्रेन के नागरिकों की फ़ीस अलग हो सकती है'],
+visa:['You pay the first year before the visa decision, so check the refund rule','Первый год оплачивается до решения по визе, проверьте условия возврата','İlk yıl vize kararından önce ödenir, iade şartını kontrol edin','پہلے سال کی فیس ویزے سے پہلے دینی ہوتی ہے، واپسی کی شرط دیکھیں','ভিসার আগে প্রথম বছরের ফি দিতে হয়, ফেরতের নিয়ম দেখুন','वीज़ा से पहले पहले साल की फ़ीस देनी होती है, रिफ़ंड नियम देखें']};
+
+let s={g:'en',i:0,a:{},shown:false,nm:'',st:''};
+const nav=(navigator.language||'en').slice(0,2);if(L[nav])s.g=nav;
+const TZ={Karachi:'PK',Dhaka:'BD',Kolkata:'IN',Calcutta:'IN',Kathmandu:'NP',Katmandu:'NP',Colombo:'LK',Kabul:'AF',Istanbul:'TR',Chisinau:'MD',Bucharest:'RO',Dubai:'AE',Riyadh:'SA',Qatar:'QA',Kuwait:'KW',Muscat:'OM',Lagos:'NG',Nairobi:'KE',Accra:'GH',Cairo:'EG',Casablanca:'MA',Tunis:'TN',Algiers:'DZ',Tashkent:'UZ',Samarkand:'UZ',Almaty:'KZ',Bishkek:'KG',Dushanbe:'TJ',Ashgabat:'TM',Baku:'AZ',Tehran:'IR',Baghdad:'IQ',Amman:'JO',Beirut:'LB',Kiev:'UA',Kyiv:'UA',Moscow:'RU',London:'GB',Berlin:'DE',Rome:'IT',Paris:'FR',Jakarta:'ID',Manila:'PH',Yangon:'MM',Rangoon:'MM',Saigon:'VN',Ho_Chi_Minh:'VN',Kuala_Lumpur:'MY'};
+const POP=['PK','BD','IN','NP','LK','NG'];
+function here(){try{const c=TZ[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()];if(c)return c;const l=new Intl.Locale(navigator.language).region;return CC.includes(l)?l:null}catch{return null}}
+const K=()=>G.indexOf(s.g),t=k=>T[k][K()],esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const country=c=>{try{return new Intl.DisplayNames([s.g],{type:'region'}).of(c)}catch{return c}};
+const val=k=>s.a[k]==null?'':k=='from'?country(s.a.from):O[k][s.a[k]][K()];
+const HOME={TR:'tr',MD:'md',RO:'ro',GB:'uk',US:'us',DE:'de',IT:'it'},INEU=['de','it','ro'];
+const qs=()=>['from','to','goal','level','field','lang','money','exam'].filter(k=>k!='exam'||(s.a.level=='ba'&&s.a.from!='TR'&&['tr','any'].includes(s.a.to)));
+
+function rank(){
+  const a=s.a,out=[],hea=['med','den'].includes(a.field);
+  for(const id in R){
+    const r=R[id];if(HOME[a.from]==r.c)continue;
+    let p=0;const y=[],w=[],ineu=INEU.includes(id),eea=ineu&&EU.includes(a.from),f=r.fee[a.field],fits=f[0]<=+a.money;
+    if(a.to==r.c){p+=45;y.push('want')}else if(a.to=='eu'&&ineu){p+=30;y.push('want')}
+    if(eea){p+=18;y.push('eeac')}else if(fits){p+=15;if(f[1]&&a.level=='ba')y.push('ok')}else{p-=30;w.push('over')}
+    if(id=='md'&&a.lang=='ru'&&!hea&&a.field!='pha'){p+=6;w.push('rus')}
+    else if(id=='de'&&(hea||a.field=='pha')&&a.lang!='de'){p-=25;w.push('demed')}
+    else if(r.langs.includes(a.lang)&&!(id=='md'&&a.lang=='fr'&&!['med','pha'].includes(a.field))){p+=r.langs[0]==a.lang?15:11;y.push('lang')}
+    else{p-=8;w.push('prep')}
+    if(a.level=='ba'){
+      if(id=='trs'){if(a.exam=='yes'){p+=10;y.push('ex')}else{p-=a.exam=='no'?25:5;w.push('exno')}}
+      if(id=='trp'&&a.exam=='no'){p+=8;y.push('noex')}
+      if(id=='it'&&a.field=='med'){p-=8;w.push('imat')}
+      if(id=='us'&&hea){p-=25;w.push('usmed')}
+    }
+    if(a.goal=='cheap')p+=f[0]<1000?12:f[0]<4500?8:0;
+    if(a.goal=='eu'){if(ineu){p+=20;y.push('eud')}else w.push('noeu')}
+    if(a.goal=='during'&&!eea){const m={de:[12,'dework'],it:[11,'itwork'],ro:[11,'part']}[id];if(m){p+=m[0];y.push(m[1])}else w.push(r.c=='tr'?'trw':'wrk')}
+    if(a.goal=='after'&&!eea){const m={uk:[12,'uk18'],us:[9,'opt'],de:[13,'de18'],it:[10,'it12'],ro:[8,'ro9'],trs:[8,'tr1'],trp:[8,'tr1']}[id];if(m&&!(id=='uk'&&a.level=='phd')){p+=m[0];y.push(m[1])}}
+    if(!eea){const m={uk:'ukf',us:'usf',de:'def',it:'itf',ro:'visa'}[id];if(m)w.push(m)}
+    if(id=='de'&&!eea)w.push('de0');
+    if(id=='de'&&['IN','PK'].includes(a.from))w.push('aps');
+    if(id=='ro'&&a.from=='MD')y.push('mdc');
+    if(id=='md'&&['RO','UA'].includes(a.from))w.push('rou');
+    out.push({id,p,y,w,f,eea});
+  }
+  return out.sort((x,z)=>z.p-x.p).slice(0,4);
+}
+function save(){try{localStorage.setItem('gte2',JSON.stringify({g:s.g,i:s.i,a:s.a,shown:s.shown}))}catch{}}
+function ask(focus){
+  const q=qs();s.i=Math.min(s.i,q.length);const k=q[s.i];let h;
+  if(!k)h=`<p class="count">GateToEU</p><h2 tabindex="-1">${t('done')}</h2><p>${t('doneT')}</p><div class="bar"><button class="btn" id="go">${t('see')}</button><button class="btn ghost" id="bk">${t('back')}</button><button class="btn ghost" id="rs">${t('again')}</button></div>`;
+  else{
+    h=`<p class="count">${t('of').replace('{a}',s.i+1).replace('{b}',q.length)}</p><h2 tabindex="-1" id="qh">${Q[k][K()]}</h2>`;
+    if(k=='from'){const c=CC.map(c=>[c,country(c)]).sort((a,b)=>a[1].localeCompare(b[1],s.g)),op=([v,n])=>`<option value="${v}"${v==s.a.from?' selected':''}>${esc(n)}</option>`,g=here(),pp=[...new Set([g,...POP].filter(Boolean))];
+      h+=`<select id="ctry" aria-labelledby="qh"><option value="">${t('pick')}</option><optgroup label="${t('pop')}">${pp.map(v=>op([v,country(v)])).join('')}</optgroup><optgroup label="${t('all')}">${c.filter(x=>!pp.includes(x[0])).map(op).join('')}</optgroup></select>${g&&g==s.a.from?`<p class="count" style="margin-top:10px">${t('guess')}</p>`:''}`}
+    else h+=`<div class="opts" role="group" aria-labelledby="qh">${Object.keys(O[k]).filter(v=>k!='to'||v!=HOME[s.a.from]).map(v=>`<button data-v="${v}" aria-pressed="${s.a[k]==v}">${O[k][v][K()]}</button>`).join('')}</div>`;
+    h+=`<div class="bar">${s.i?`<button class="btn ghost" id="bk">${t('back')}</button>`:''}<button class="btn" id="nx"${s.a[k]==null?' disabled':''}>${t('next')}</button></div>`}
+  $('ask').innerHTML=h;
+  const step=d=>{s.i+=d;s.shown=false;draw(true)};
+  if($('ctry'))$('ctry').onchange=e=>{s.a.from=e.target.value||null;if(HOME[s.a.from]&&s.a.to==HOME[s.a.from])delete s.a.to;s.shown=false;$('nx').disabled=!s.a.from;stub();results();save()};
+  $('ask').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{s.a[k]=b.dataset.v;step(1)});
+  if($('nx'))$('nx').onclick=()=>step(1);if($('bk'))$('bk').onclick=()=>step(-1);
+  if($('rs'))$('rs').onclick=()=>{s.a={from:here()};s.i=0;s.shown=false;draw(true)};
+  if($('go'))$('go').onclick=()=>{
+    const miss=qs().findIndex(k=>s.a[k]==null);if(miss>=0){s.i=miss;return draw(true)}
+    s.shown=true;results();save();$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('rh').focus({preventScroll:true})};
+  if(focus)$('ask').querySelector('h2').focus({preventScroll:true});
+}
+function stub(){
+  $('cf').textContent=s.a.from||'···';$('ct').textContent=s.a.to?s.a.to=='any'?'?':s.a.to.toUpperCase():'···';
+  $('sum').innerHTML=qs().map(k=>`<div><dt>${S[k][K()]}</dt><dd>${esc(val(k)||'–')}</dd></div>`).join('');
+}
+function message(g){
+  if(g){const o=s.g;s.g=g;const m=message();s.g=o;return m}
+  const top=rank()[0],n=$('nm').value.trim();
+  return [t('hello'),n&&`${t('name')}: ${n}`,$('ct2').value.trim()&&`${t('contact')}: ${$('ct2').value.trim()}`,...qs().map(k=>`${S[k][K()]}: ${val(k)}`),`${t('start')} ${$('st').value}`,`${t('mine')}: ${R[top.id].name[K()]}`].filter(Boolean).join('\n');
+}
+function upd(){const m=message();$('msg').textContent=m;$('fs').value=message('tr');$('fc').value=s.a.from;$('fd').value=s.a.to;$('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`}
+function results(){
+  $('res').hidden=!s.shown;if(!s.shown)return;
+  const li=a=>a.map(x=>`<li>${N[x][K()]}</li>`).join('');
+  $('list').innerHTML=rank().map((o,i)=>{const r=R[o.id],fee=o.eea?'':o.f[1];return `<article class="r"><div>${i?'':`<span class="tag">${t('best')}</span>`}<h3>${r.name[K()]}</h3>${fee?`<p class="big fee" dir="ltr" style="text-align:start">${fee}</p><p class="small">${t('fee')}${s.a.level!='ba'?'. '+t('feeOther'):''}</p>`:`<p class="big fee" style="font-size:24px">${t('ask')}</p>`}</div><div>${o.y.length?`<b>${t('why')}</b><ul>${li(o.y)}</ul>`:''}${o.w.length?`<b>${t('watch')}</b><ul>${li(o.w)}</ul>`:''}<b>${t('steps')}</b><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></div></article>`}).join('');
+  upd();
+}
+function draw(focus){
+  document.documentElement.lang=s.g;document.documentElement.dir=s.g=='ur'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('langs').innerHTML=Object.keys(L).map(g=>`<button data-g="${g}" lang="${g}" aria-label="${L[g][1]}" aria-pressed="${g==s.g}">${L[g][0]}</button>`).join('');
+  $('langs').querySelectorAll('button').forEach(b=>b.onclick=()=>{s.g=b.dataset.g;draw()});
+  const y=new Date().getFullYear(),idx=Math.max(0,$('st').selectedIndex);
+  $('st').innerHTML=[y+1,y+2,t('later')].map(v=>`<option>${v}</option>`).join('');$('st').selectedIndex=idx;
+  $('steps').innerHTML=HOW.map(x=>x[K()]).map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('');
+  ask(focus);stub();results();save();
+}
+$('nm').oninput=$('ct2').oninput=upd;$('st').onchange=upd;
+$('lead').onsubmit=async e=>{
+  e.preventDefault();const c=$('ct2').value.trim();
+  if(!$('nm').value.trim()||!(/\S+@\S+\.\S+/.test(c)||c.replace(/\D/g,'').length>=7)){$('stat').textContent=t('need');($('nm').value.trim()?$('ct2'):$('nm')).focus();return}
+  upd();if(WHATSAPP){window.open($('wa').href,'_blank','noopener');return}
+  if(/github\.io$|claude/.test(location.hostname)){$('stat').textContent=t('soon');return}
+  $('go2').disabled=true;$('stat').textContent='…';
+  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData($('lead'))).toString()});if(!r.ok)throw 0;$('stat').textContent=t('sent')}
+  catch{$('stat').textContent=t('fail');$('go2').disabled=false}
+};
+function boot(d){
+  let o=d&&d.a?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('gte2'))}catch{}
+  if(o&&o.a&&L[o.g]){s={...s,...o};for(const k in s.a)if(k!='from'&&!(O[k]&&O[k][s.a[k]]))delete s.a[k];if(s.shown&&qs().some(k=>s.a[k]==null)){s.shown=false;s.i=0}}
+  if(!s.a.from)s.a.from=here();$('nm').value=s.nm||'';$('ct2').value=s.c2||'';draw();if(s.st)$('st').selectedIndex=+s.st;if(s.shown)upd();
+}
+boot();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({...s,nm:$('nm').value,c2:$('ct2').value,st:$('st').selectedIndex}));
+if(hot?.ready)hot.ready(d=>{if(d&&d.a)boot(d)});
+}
+</script>
+</body>
+</html>
