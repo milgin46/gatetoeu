@@ -57,7 +57,7 @@ select,input{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--
 .ask{position:relative;height:100%}.opts button{background:color-mix(in srgb,var(--paper) 88%,transparent)}.ghost{background:var(--paper)}.send .ghost{background:none}
 .trip{margin:6px 0 0;display:grid;gap:12px}.trip small{display:block;font-size:14px}.trip .big{font-size:clamp(40px,6.5vw,68px);line-height:1}
 :is(:lang(ur),:lang(ar),:lang(bn),:lang(hi)) .trip .big{line-height:1.3;font-size:clamp(34px,5vw,54px)}
-.trip b{font-weight:600;font-size:17px}.trip .row{display:flex;flex-wrap:wrap;gap:8px 28px}.keep{font-size:13px;margin-top:14px}
+.trip b{font-weight:600;font-size:17px}.trip .row{display:flex;flex-wrap:wrap;gap:8px 28px}.warn{background:var(--paper);border-radius:8px;padding:8px 12px;font-weight:600;font-size:15px;justify-self:start}.keep{font-size:13px;margin-top:14px}
 #mark{position:absolute;inset-inline-end:-14px;bottom:-14px;width:min(74%,230px);color:var(--hot);opacity:.13;pointer-events:none;overflow:hidden}#mark svg{width:100%;display:block}
 .stub>:not(#mark){position:relative}.corner{text-align:end;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;color:var(--soft);margin-top:14px}
 @media(max-width:680px){.left{border-radius:16px 16px 0 0}}
@@ -81,7 +81,7 @@ select,input{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--
 #res{background:light-dark(#fff,#0b1330)}#res h2{font-size:clamp(30px,4vw,42px)}#res .lead{color:var(--soft);margin:8px 0 26px;max-width:65ch}
 .r{border-top:3px solid var(--ink);padding:20px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:12px 36px}
 .r h3{font-size:30px}.r .tag{display:inline-block;background:var(--hot);color:#1b0a05;font-weight:600;font-size:14px;padding:2px 10px;border-radius:4px;margin-bottom:8px}
-.fee{font-size:34px;margin-top:12px}.small{font-size:14px;color:var(--soft)}
+.alt{font-size:28px;margin:18px 0 20px}.fee{font-size:34px;margin-top:12px}.small{font-size:14px;color:var(--soft)}
 .r ul,.r ol{margin:4px 0 14px;padding-inline-start:20px}.r b{font-weight:600}
 .send{background:var(--field);color:#fff;border-radius:16px;padding:clamp(20px,3vw,36px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
 .send label{display:block;font-weight:600;margin:14px 0 6px}.send input,.send select{color:var(--ink);border-color:transparent}
@@ -243,8 +243,8 @@ const AFTER=[['ca',36],['uk',18],['de',18],['us',12],['it',12],['ro',9]];
 const st=['state university','государственный университет','devlet üniversitesi','سرکاری یونیورسٹی','সরকারি বিশ্ববিদ্যালয়','सरकारी यूनिवर्सिटी','université publique','جامعة حكومية'],pv=['private university','частный университет','vakıf üniversitesi','نجی یونیورسٹی','বেসরকারি বিশ্ববিদ্যালয়','निजी यूनिवर्सिटी','université privée','جامعة خاصة'];
 const R={
 uk:{c:'uk',name:cl('uk'),langs:['en'],steps:['offer','cas','ukv'],fee:{med:[55000,'£47,500+'],den:[58000,'£50,000+'],pha:[25000,''],eng:[16000,'£11,400-38,000'],bus:[13500,'£11,400-38,000'],oth:[13500,'£11,400-38,000']}},
-us:{c:'us',name:cl('us'),langs:['en'],steps:['offer','i20','f1'],fee:{med:[60000,''],den:[60000,''],pha:[35000,''],eng:[28000,'$32,730'],bus:[28000,'$32,730'],oth:[28000,'$32,730']}},
-ca:{c:'ca',name:cl('ca'),langs:['en','fr'],steps:['offer','pal','sp'],fee:{med:[60000,''],den:[60000,''],pha:[32000,''],eng:[26000,'CA$42,062'],bus:[26000,'CA$42,062'],oth:[26000,'CA$42,062']}},
+us:{c:'us',name:cl('us'),langs:['en'],steps:['offer','i20','f1'],fee:{med:[60000,''],den:[60000,''],pha:[35000,''],eng:[11500,'$13,000-33,000'],bus:[11500,'$13,000-33,000'],oth:[11500,'$13,000-33,000']}},
+ca:{c:'ca',name:cl('ca'),langs:['en','fr'],steps:['offer','pal','sp'],fee:{med:[60000,''],den:[60000,''],pha:[32000,''],eng:[11700,'CA$18,900-42,000'],bus:[11700,'CA$18,900-42,000'],oth:[11700,'CA$18,900-42,000']}},
 de:{c:'de',name:cl('de'),langs:['de','en'],steps:['offer','block','nat'],fee:{med:[0,'€0'],den:[0,'€0'],pha:[0,'€0'],eng:[0,'€0'],bus:[0,'€0'],oth:[0,'€0']}},
 it:{c:'it',name:cl('it'),langs:['it','en'],steps:['offer','uni','nat'],fee:{med:[2500,'€900-4,000'],den:[2500,'€900-4,000'],pha:[2500,'€900-4,000'],eng:[2500,'€900-4,000'],bus:[2500,'€900-4,000'],oth:[2500,'€900-4,000']}},
 ro:{c:'ro',name:cl('ro'),langs:['en','ro','fr'],steps:['offer','payyr','permit'],fee:{med:[10000,'€10,000'],den:[10000,''],pha:[7000,''],eng:[2430,'€2,430+'],bus:[2500,''],oth:[2500,'']}},
@@ -298,6 +298,10 @@ const NA={"de0": "الدراسة المجانية في معظم الجامعات
 T.yes=['Yes','Да','Evet','جی ہاں','হ্যাঁ','हाँ','Oui','نعم'];
 /* When only one teaching language is possible, ask about it directly */
 const ONE={en:['Can you study in English?','Вы можете учиться на английском?','İngilizce okuyabilir misiniz?','کیا آپ انگریزی میں پڑھ سکتے ہیں؟','আপনি কি ইংরেজিতে পড়তে পারবেন?','क्या आप अंग्रेज़ी में पढ़ सकते हैं?','Pouvez-vous étudier en anglais ?','هل يمكنك الدراسة بالإنجليزية؟'],de:['Can you study in German?','Вы можете учиться на немецком?','Almanca okuyabilir misiniz?','کیا آپ جرمن میں پڑھ سکتے ہیں؟','আপনি কি জার্মান ভাষায় পড়তে পারবেন?','क्या आप जर्मन में पढ़ सकते हैं?','Pouvez-vous étudier en allemand ?','هل يمكنك الدراسة بالألمانية؟']};
+T.mine2=['Your choice','Ваш выбор','Sizin seçiminiz','آپ کا انتخاب','আপনার পছন্দ','आपकी पसंद','Votre choix','اختيارك'];
+T.alt=['Other routes that could suit you','Другие подходящие варианты','Size uyabilecek diğer yollar','دوسرے راستے جو مناسب ہو سکتے ہیں','অন্য যেসব পথ মানানসই হতে পারে','दूसरे रास्ते जो सही हो सकते हैं','D’autres parcours qui pourraient vous convenir','مسارات أخرى قد تناسبك'];
+N.cafr=['Some universities charge less if you study in French','Некоторые университеты берут меньше, если учиться на французском','Bazı üniversiteler Fransızca okuyandan daha az ücret alıyor','کچھ یونیورسٹیاں فرانسیسی میں پڑھنے پر کم فیس لیتی ہیں','ফরাসিতে পড়লে কিছু বিশ্ববিদ্যালয় কম ফি নেয়','फ़्रेंच में पढ़ने पर कुछ यूनिवर्सिटी कम फ़ीस लेती हैं','Certaines universités demandent moins si vous étudiez en français','بعض الجامعات تأخذ رسومًا أقل إذا درست بالفرنسية'];
+N.capfr=['Canada runs a special programme for French-speaking students outside Quebec until August 2027. Ask us if you qualify','До августа 2027 года в Канаде действует особая программа для франкоязычных студентов вне Квебека. Спросите, подходите ли вы','Kanada’da Quebec dışında Fransızca okuyanlar için Ağustos 2027’ye kadar özel bir program var. Uygun musunuz, bize sorun','کینیڈا میں کیوبیک سے باہر فرانسیسی بولنے والے طلبہ کے لیے اگست 2027 تک خصوصی پروگرام ہے۔ ہم سے پوچھیں','কুইবেকের বাইরে ফরাসিভাষী শিক্ষার্থীদের জন্য আগস্ট ২০২৭ পর্যন্ত কানাডার বিশেষ কর্মসূচি আছে। আমাদের জিজ্ঞাসা করুন','क्यूबेक के बाहर फ़्रेंच भाषी छात्रों के लिए अगस्त 2027 तक कनाडा का ख़ास कार्यक्रम है। हमसे पूछें','Le Canada a un programme spécial pour les étudiants francophones hors Québec jusqu’en août 2027. Demandez-nous si vous y avez droit','لدى كندا برنامج خاص للطلاب الناطقين بالفرنسية خارج كيبيك حتى أغسطس 2027. اسألنا إن كنت مؤهلًا'];
 T.near=['No route fits every answer. These come closest. Try another budget or field to see more.','Ни один вариант не подходит полностью. Вот самые близкие. Попробуйте другой бюджет или направление.','Bütün cevaplarınıza uyan bir yol yok. En yakınları bunlar. Başka bütçe veya alan deneyebilirsiniz.','کوئی راستہ تمام جوابات پر پورا نہیں اترتا۔ یہ سب سے قریب ہیں۔ دوسرا بجٹ یا شعبہ آزمائیں۔','কোনো পথ সব উত্তরের সঙ্গে মেলে না। এগুলো সবচেয়ে কাছাকাছি। অন্য বাজেট বা বিষয় চেষ্টা করুন।','कोई रास्ता सभी जवाबों से मेल नहीं खाता। ये सबसे क़रीब हैं। दूसरा बजट या विषय आज़माएँ।','Aucun parcours ne correspond à toutes vos réponses. Voici les plus proches. Essayez un autre budget ou domaine.','لا يوجد مسار يناسب كل إجاباتك. هذه هي الأقرب. جرّب ميزانية أو تخصصًا آخر.'];
 N.low=['One of the lower-cost options','Один из недорогих вариантов','Düşük maliyetli seçeneklerden biri','کم خرچ والے راستوں میں سے ایک','কম খরচের একটি পথ','कम खर्च वाले विकल्पों में से एक','L’une des options les moins chères','من الخيارات الأقل تكلفة'];
 
@@ -316,11 +320,13 @@ const val=k=>s.a[k]==null?'':k=='from'?country(s.a.from):k=='to'?to().map(v=>O.t
 const HOME={TR:'tr',MD:'md',RO:'ro',GB:'uk',US:'us',CA:'ca',DE:'de',IT:'it'},INEU=['de','it','ro'];
 const qs=()=>['from','to','goal','level','field','lang','money','exam'].filter(k=>k!='exam'||(s.a.level=='ba'&&s.a.from!='TR'&&to().some(v=>v=='tr'||v=='any')));
 
+const inWish=c=>to().some(v=>v=='any'||v==c||(v=='eu'&&INEU.includes(c)));
+/* Order: the student's own choices first, then alternatives. Inside each group a route with an obstacle comes last. */
 function rank(){
   const a=s.a,out=[],hea=['med','den'].includes(a.field);
   for(const id in R){
     const r=R[id];if(HOME[a.from]==r.c||shut(id))continue;
-    let p=0;const y=[],w=[],ineu=INEU.includes(id),eea=ineu&&EU.includes(a.from),f=r.fee[a.field],fits=f[0]<=+a.money;
+    let p=0;const y=[],w=[],ineu=INEU.includes(id),eea=ineu&&EU.includes(a.from),wish=inWish(r.c),f=id=='ca'&&a.lang=='fr'&&!hea&&a.field!='pha'?[9800,'CA$15,800+']:r.fee[a.field],fits=f[0]<=+a.money;
     if(to().includes(r.c)){p+=45;y.push('want')}else if(to().includes('eu')&&ineu){p+=30;y.push('want')}
     if(eea){p+=18;y.push('eeac')}else if(fits){p+=15;if(f[1]&&a.level=='ba')y.push('ok')}else{p-=30;w.push('over')}
     if(id=='md'&&a.lang=='ru'&&!hea&&a.field!='pha'){p+=6;w.push('rus')}
@@ -337,7 +343,7 @@ function rank(){
     if(a.goal=='eu'){if(ineu){p+=20;y.push('eud')}else w.push('noeu')}
     if(a.goal=='during'&&!eea){const m={de:[12,'dework'],it:[11,'itwork'],ro:[11,'part'],ca:[11,'cawork']}[id];if(m){p+=m[0];y.push(m[1])}else w.push(r.c=='tr'?'trw':'wrk')}
     if(a.goal=='after'&&!eea){const m={uk:[12,'uk18'],us:[9,'opt'],ca:[15,'pgwp'],de:[13,'de18'],it:[10,'it12'],ro:[8,'ro9'],trs:[8,'tr1'],trp:[8,'tr1']}[id];if(m&&!(id=='uk'&&a.level=='phd')){p+=m[0];y.push(m[1])}}
-    if(!eea){const m={uk:'ukf',us:'usf',de:'def',it:'itf',ro:'visa',ca:'caf'}[id];if(m)w.push(m);if(id=='ca')w.push('cap')}
+    if(!eea){const m={uk:'ukf',us:'usf',de:'def',it:'itf',ro:'visa',ca:'caf'}[id];if(m)w.push(m);if(id=='ca'){w.push('cap');if(a.lang=='fr')y.push('cafr','capfr')}}
     if(id=='de'&&!eea)w.push('de0');
     if(id=='de'&&['IN','PK'].includes(a.from))w.push('aps');
     if(id=='ro'&&a.from=='MD')y.push('mdc');
@@ -346,9 +352,9 @@ function rank(){
     /* A real obstacle always ranks below a route without one */
     const stop=w.includes('over')||w.includes('usmed')||(w.includes('demed')&&a.lang!='de')||(id=='trs'&&a.level=='ba'&&a.exam=='no');
     if(stop)p-=200;
-    out.push({id,p,y,w,f,eea,stop});
+    out.push({id,p,y,w,f,eea,stop,wish});
   }
-  return out.sort((x,z)=>z.p-x.p).filter((o,i)=>i<4||to().includes(R[o.id].c));
+  return out.sort((x,z)=>z.wish-x.wish||z.p-x.p).filter((o,i)=>i<4||to().includes(R[o.id].c));
 }
 const star=(x,y,q,f)=>`<path fill="${f}" d="M${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,l=i%2?q*.382:q;return (x+l*Math.cos(a)).toFixed(2)+' '+(y+l*Math.sin(a)).toFixed(2)}).join('L')}Z"/>`;
 const tri=(a,b,c)=>`<path fill="${a}" d="M0 0h20v40H0z"/><path fill="${b}" d="M20 0h20v40H20z"/><path fill="${c}" d="M40 0h20v40H40z"/>`;
@@ -374,9 +380,9 @@ const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const best=()=>R[rank()[0].id].c;
 const flagSvg=c=>`<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice">${FLAG[c]}</svg>`;
 function ticket(){
-  const c=best(),w=to().includes(c)||(to().includes('eu')&&INEU.includes(c)),nm=O.to[c][K()];
+  const o=rank()[0],c=best(),w=o.wish&&!to().includes('any'),nm=O.to[c][K()],b=o.stop?['usmed','demed','over','exno'].find(x=>o.w.includes(x)):'';
   $('flag').innerHTML=flagSvg(c);
-  return `<div class="trip"><div><small>${w?S.to[K()]:t('best')}</small><span class="big">${nm}</span></div><div class="row"><span><small>${S.from[K()]}</small><b>${esc(country(s.a.from))}</b></span><span><small>${S.field[K()]}</small><b>${val('field')}</b></span></div></div><p class="keep">${t('nodoc')}</p><svg class="stamp" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="3"/><circle cx="40" cy="40" r="31" stroke-width="1.500"/><path fill="currentColor" stroke="none" transform="translate(-5 13) scale(.75)" d="M46 11.500h9L51 2h4l9 9.500h8q4 0 4 1.500t-4 1.500h-8L55 24h-4l4-9.500h-9l-3 4h-2l1.500-5.500L41 7.500h2z"/><text x="40" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">GateToEU</text></svg>`;
+  return `<div class="trip"><div><small>${w?S.to[K()]:t('best')}</small><span class="big">${nm}</span></div><div class="row"><span><small>${S.from[K()]}</small><b>${esc(country(s.a.from))}</b></span><span><small>${S.field[K()]}</small><b>${val('field')}</b></span></div>${b?`<p class="warn">${N[b][K()]}</p>`:''}</div><p class="keep">${t('nodoc')}</p><svg class="stamp" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="3"/><circle cx="40" cy="40" r="31" stroke-width="1.500"/><path fill="currentColor" stroke="none" transform="translate(-5 13) scale(.75)" d="M46 11.500h9L51 2h4l9 9.500h8q4 0 4 1.500t-4 1.500h-8L55 24h-4l4-9.500h-9l-3 4h-2l1.500-5.500L41 7.500h2z"/><text x="40" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">GateToEU</text></svg>`;
 }
 /* Only offer answers that make sense for the chosen countries and field */
 const routes=()=>Object.keys(R).filter(i=>HOME[s.a.from]!=R[i].c&&!shut(R[i].c)&&(!to().length||to().includes('any')||to().includes(R[i].c)||(to().includes('eu')&&INEU.includes(i))));
@@ -425,7 +431,7 @@ function stub(){
 }
 function message(g){
   if(g){const o=s.g;s.g=g;const m=message();s.g=o;return m}
-  const top=rank()[0],n=$('nm').value.trim();
+  const rk=rank(),top=rk.find(o=>!o.stop)||rk[0],n=$('nm').value.trim();
   return [t('hello'),n&&`${t('name')}: ${n}`,...qs().map(k=>`${S[k][K()]}: ${val(k)}`),`${t('start')} ${$('st').value}`,`${t('mine')}: ${R[top.id].name[K()]}`].filter(Boolean).join('\n');
 }
 function upd(){
@@ -436,8 +442,8 @@ function upd(){
 function results(){
   $('res').hidden=!s.shown;if(!s.shown)return;
   const li=a=>a.map(x=>`<li>${N[x][K()]}</li>`).join('');
-  const no=to().filter(shut);const nf=rank()[0].stop;$('ban').hidden=!no.length&&!nf;if(no.length||nf)$('ban').textContent=[...no.map(v=>t('ban').replace('{x}',O.to[v][K()]).replace('{y}',country(s.a.from))),...(nf?[t('near')]:[])].join('\n');
-  $('list').innerHTML=rank().map((o,i)=>{const r=R[o.id],fee=o.eea?'':o.f[1];return `<article class="r"><div>${i||o.stop?'':`<span class="tag">${t('best')}</span>`}<h3>${r.name[K()]}</h3>${fee?`<p class="big fee" dir="ltr" style="text-align:start">${fee}</p><p class="small">${t('fee')}${s.a.level!='ba'?'. '+t('feeOther'):''}</p>`:`<p class="big fee" style="font-size:24px">${t('ask')}</p>`}</div><div>${o.y.length?`<b>${t('why')}</b><ul>${li(o.y)}</ul>`:''}${o.w.length?`<b>${t('watch')}</b><ul>${li(o.w)}</ul>`:''}<b>${t('steps')}</b><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></div></article>`}).join('');
+  const no=to().filter(shut);const rk=rank(),nf=rk.every(o=>o.stop),any=to().includes('any'),bi=rk.findIndex(o=>!o.stop);$('ban').hidden=!no.length&&!nf;if(no.length||nf)$('ban').textContent=[...no.map(v=>t('ban').replace('{x}',O.to[v][K()]).replace('{y}',country(s.a.from))),...(nf?[t('near')]:[])].join('\n');
+  $('list').innerHTML=rk.map((o,i)=>{const r=R[o.id],tag=i==bi?t('best'):o.wish&&!any?t('mine2'):'',hd=i&&!o.wish&&rk[i-1].wish?`<h3 class="alt">${t('alt')}</h3>`:'',fee=o.eea?'':o.f[1];return `${hd}<article class="r"><div>${tag?`<span class="tag">${tag}</span>`:''}<h3>${r.name[K()]}</h3>${fee?`<p class="big fee" dir="ltr" style="text-align:start">${fee}</p><p class="small">${t('fee')}${s.a.level!='ba'?'. '+t('feeOther'):''}</p>`:`<p class="big fee" style="font-size:24px">${t('ask')}</p>`}</div><div>${o.y.length?`<b>${t('why')}</b><ul>${li(o.y)}</ul>`:''}${o.w.length?`<b>${t('watch')}</b><ul>${li(o.w)}</ul>`:''}<b>${t('steps')}</b><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></div></article>`}).join('');
   upd();
 }
 function draw(focus){
