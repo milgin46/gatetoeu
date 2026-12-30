@@ -414,9 +414,9 @@ function ask(focus){
 }
 function stub(){
   const fin=s.i>=qs().length;$('flag').classList.toggle('on',fin);const ready=fin&&qs().every(k=>s.a[k]!=null);if(!fin)$('flag').innerHTML='';
-  $('mark').innerHTML=s.a.field?icon(ICO[s.a.field][0]):'';
+  $('mark').innerHTML=ready?icon(ICO[s.a.field][0]):'';
   $('cf').textContent=s.a.from||'···';const d=ready?[best()]:to();$('ct').textContent=!d.length?'···':d[0]=='any'?'?':d[0].toUpperCase()+(d.length>1?'+'+(d.length-1):'');$('ct').style.fontSize=d.length>1?'34px':'';
-  $('ico').innerHTML=s.a.field?ICO[s.a.field].map(icon).join(''):'';
+  $('ico').innerHTML=ready?ICO[s.a.field].map(icon).join(''):'';
   $('sum').innerHTML=qs().map(k=>`<div><dt>${S[k][K()]}</dt><dd>${esc(val(k)||'–')}</dd></div>`).join('');
 }
 function message(g){
