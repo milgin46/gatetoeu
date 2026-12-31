@@ -127,7 +127,7 @@ footer{background:light-dark(#0b102b,#050919);color:#dfe6ff;font-size:14px}foote
 <script>
 {
 /* WhatsApp number that receives students: digits only with country code.  */
-const WHATSAPP='37369105950';
+const WHATSAPP='37360951818';
 const $=i=>document.getElementById(i);
 const CC='AF AL DZ AD AO AR AM AU AT AZ BH BD BY BE BJ BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DO EC EG SV GQ ER EE SZ ET FI FR GA GM GE DE GH GR GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE XK KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MR MU MX MD MC MN ME MA MZ MM NA NP NL NZ NI NE NG MK NO OM PK PS PA PY PE PH PL PT QA RO RU RW SA SN RS SC SL SG SK SI SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TT TN TR TM UG UA AE GB US UY UZ VE VN YE ZM ZW'.split(' ');
 const EU='AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE'.split(' ');
@@ -480,7 +480,7 @@ function message(g){
 function upd(){
   /* Message goes out in a language the team reads: English unless the page is in Russian or Turkish */
   const mg=['ru','tr'].includes(s.g)?s.g:'en',m=message(mg);$('msg').textContent=m;$('msg').dir='ltr';$('msg').lang=mg;
-  $('wa').textContent=$('wa2').textContent=t('send')+' (WhatsApp)';$('num').textContent='WhatsApp: +373 691 05 950';
+  $('wa').textContent=$('wa2').textContent=t('send')+' (WhatsApp)';$('num').textContent='WhatsApp: +373 609 51 818';
   $('wa2').href=$('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`}
 function results(){
   $('cta').classList.toggle('on',s.shown);
