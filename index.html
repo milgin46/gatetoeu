@@ -324,6 +324,14 @@ T.near=['No route fits every answer. These come closest. Try another budget or f
 N.low=['One of the lower-cost options','Один из недорогих вариантов','Düşük maliyetli seçeneklerden biri','کم خرچ والے راستوں میں سے ایک','কম খরচের একটি পথ','कम खर्च वाले विकल्पों में से एक','L’une des options les moins chères','من الخيارات الأقل تكلفة'];
 
 let s={g:'en',i:0,a:{},shown:false,nm:'',st:''};
+/* Languages: several can be chosen; "no" means a course is needed first */
+Q.lang=['Which of these languages do you know well enough to study in?','Какие из этих языков вы знаете достаточно, чтобы на них учиться?','Bu dillerden hangilerinde ders takip edebilirsiniz?','ان میں سے کون سی زبانیں آپ پڑھائی کے لیے کافی جانتے ہیں؟','এর মধ্যে কোন ভাষায় আপনি ক্লাস করতে পারবেন?','इनमें से किन भाषाओं में आप क्लास कर सकते हैं?','Lesquelles de ces langues connaissez-vous assez pour étudier ?','أي من هذه اللغات تعرفها بما يكفي للدراسة بها؟'];
+O.lang.no=['I need a language course first','Сначала нужны языковые курсы','Önce dil kursu almam gerek','پہلے مجھے زبان کا کورس چاہیے','আগে আমার ভাষা কোর্স দরকার','पहले मुझे भाषा कोर्स चाहिए','J’ai d’abord besoin d’un cours de langue','أحتاج أولًا إلى دورة لغة'];
+N.lang=['Taught in a language you know','Обучение на языке, который вы знаете','Bildiğiniz dilde eğitim var','آپ کی جانی ہوئی زبان میں تعلیم','আপনার জানা ভাষায় পড়ানো হয়','आपकी जानी भाषा में पढ़ाई','Enseigné dans une langue que vous connaissez','التدريس بلغة تعرفها'];
+N.prep=['Language course needed first','Сначала нужны языковые курсы','Önce dil kursu gerekir','پہلے زبان کا کورس ضروری ہے','আগে ভাষা কোর্স লাগবে','पहले भाषा कोर्स ज़रूरी है','Cours de langue nécessaire d’abord','يلزم أولًا دورة لغة'];
+N.ukp=['Many UK universities have paused or limited applications from your country. Ask us which still accept','Многие вузы Великобритании приостановили или ограничили приём из вашей страны. Спросите, какие ещё принимают','Birçok İngiliz üniversitesi ülkenizden başvuruyu durdurdu ya da sınırladı. Hangileri alıyor, bize sorun','برطانیہ کی کئی یونیورسٹیوں نے آپ کے ملک سے داخلے روک یا محدود کر دیے ہیں۔ پوچھیں کون سی اب بھی لے رہی ہیں','যুক্তরাজ্যের অনেক বিশ্ববিদ্যালয় আপনার দেশ থেকে আবেদন বন্ধ বা সীমিত করেছে। কারা এখনও নিচ্ছে, জিজ্ঞাসা করুন','यूके की कई यूनिवर्सिटी ने आपके देश से आवेदन रोके या सीमित किए हैं। कौन अब भी ले रही हैं, हमसे पूछें','Beaucoup d’universités britanniques ont suspendu ou limité les candidatures de votre pays. Demandez-nous lesquelles acceptent encore','أوقفت جامعات بريطانية كثيرة الطلبات من بلدك أو حدّت منها. اسألنا أيها ما زال يقبل'];
+N.near=['Tuition may be slightly above your budget','Стоимость может быть немного выше бюджета','Okul ücreti bütçenizi biraz aşabilir','فیس بجٹ سے کچھ زیادہ ہو سکتی ہے','টিউশন বাজেটের একটু বেশি হতে পারে','फ़ीस बजट से थोड़ी ज़्यादा हो सकती है','Les frais peuvent dépasser un peu votre budget','قد تزيد الرسوم قليلًا على ميزانيتك'];
+N.deba=['Most bachelor programmes at public universities are in German. English ones are few','Большинство программ бакалавриата в госвузах на немецком. На английском их мало','Devlet üniversitelerinde lisans programlarının çoğu Almanca. İngilizce olanlar az','سرکاری یونیورسٹیوں میں بیچلر کے اکثر پروگرام جرمن میں ہیں۔ انگریزی والے کم ہیں','সরকারি বিশ্ববিদ্যালয়ে বেশিরভাগ ব্যাচেলর প্রোগ্রাম জার্মান ভাষায়। ইংরেজিতে কম','सरकारी यूनिवर्सिटी में ज़्यादातर बैचलर प्रोग्राम जर्मन में हैं। अंग्रेज़ी वाले कम हैं','La plupart des licences publiques sont en allemand. Celles en anglais sont rares','معظم برامج البكالوريوس الحكومية بالألمانية. البرامج بالإنجليزية قليلة'];
 const nav=(navigator.language||'en').slice(0,2);if(L[nav])s.g=nav;
 /* Ad links: ?l=ur opens in Urdu, ?k=ig-pk is added to the WhatsApp message as the source */
 const url=new URLSearchParams(location.search),AD=(url.get('k')||'').replace(/[^\w-]/g,'').slice(0,30);
@@ -336,7 +344,8 @@ function here(){try{const c=TZ[Intl.DateTimeFormat().resolvedOptions().timeZone.
 const K=()=>G.indexOf(s.g),t=k=>T[k][K()],esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const country=c=>{try{return new Intl.DisplayNames([s.g],{type:'region'}).of(c)}catch{return c}};
 const to=()=>s.a.to||[],SEP=()=>s.g=='ar'||s.g=='ur'?'، ':', ';
-const val=k=>s.a[k]==null?'':k=='from'?country(s.a.from):k=='to'?to().map(v=>O.to[v][K()]).join(SEP()):O[k][s.a[k]][K()];
+const lg=()=>s.a.lang||[],has=l=>lg().includes(l),names=a=>a.map(v=>O.lang[v][K()]).join(' / ');
+const val=k=>s.a[k]==null?'':k=='lang'?lg().map(v=>O.lang[v][K()]).join(SEP()):k=='from'?country(s.a.from):k=='to'?to().map(v=>O.to[v][K()]).join(SEP()):O[k][s.a[k]][K()];
 const HOME={TR:'tr',MD:'md',RO:'ro',GB:'uk',US:'us',CA:'ca',DE:'de',IT:'it'},INEU=['de','it','ro'];
 const qs=()=>['from','to','goal','level','field','lang','money','exam'].filter(k=>k!='exam'||(s.a.level=='ba'&&s.a.from!='TR'&&to().some(v=>v=='tr'||v=='any')));
 
@@ -346,13 +355,16 @@ function rank(){
   const a=s.a,out=[],hea=['med','den'].includes(a.field);
   for(const id in R){
     const r=R[id];if(HOME[a.from]==r.c||shut(id))continue;
-    let p=0;const y=[],w=[],ineu=INEU.includes(id),eea=ineu&&EU.includes(a.from),wish=inWish(r.c),f=id=='ca'&&a.lang=='fr'&&!hea&&a.field!='pha'?[9800]:r.fee[a.field],fits=f[0]<=+a.money;
+    let p=0;const y=[],w=[],ineu=INEU.includes(id),eea=ineu&&EU.includes(a.from),wish=inWish(r.c),f=id=='ca'&&has('fr')&&!hea&&a.field!='pha'?[9800]:r.fee[a.field],fits=f[0]<=+a.money,near=!fits&&f[0]<=a.money*1.25,know=teach(id).filter(has);
     if(to().includes(r.c)){p+=45;y.push('want')}else if(to().includes('eu')&&ineu){p+=30;y.push('want')}
-    if(eea){p+=18;y.push('eeac')}else if(fits){p+=15;y.push('ok')}else{p-=30;w.push('over')}
-    if(id=='md'&&a.lang=='ru'&&!hea&&a.field!='pha'){p+=6;w.push('rus')}
-    else if(id=='de'&&(hea||a.field=='pha')&&a.lang!='de'){p-=25;w.push('demed')}
-    else if(teach(id).includes(a.lang)){p+=r.langs[0]==a.lang?15:11;y.push('lang')}
+    if(eea){p+=18;y.push('eeac')}else if(fits){p+=15;y.push('ok')}else if(near)w.push('near');else{p-=30;w.push('over')}
+    if(id=='de'&&(hea||a.field=='pha')&&!has('de')){p-=25;w.push('demed')}
+    else if(know.length){p+=know.includes(r.langs[0])?15:11;y.push('lang');
+      if(id=='md'&&know.join()=='ru'&&!hea&&a.field!='pha')w.push('rus');
+      if(id=='de'&&a.level=='ba'&&!has('de')){p-=14;w.push('deba')}}
     else{p-=8;w.push('prep')}
+    /* A country that teaches in a language the student knows always comes before one that does not */
+    if(!know.length&&!has('no'))p-=100;
     if(a.level=='ba'){
       if(id=='trs'){if(a.exam=='yes'){p+=10;y.push('ex')}else{p-=a.exam=='no'?25:5;w.push('exno')}}
       if(id=='trp'&&a.exam=='no'){p+=8;y.push('noex')}
@@ -363,21 +375,22 @@ function rank(){
     const care=hea||a.field=='pha';
     if(a.goal=='home'){
       if(a.from=='TR'&&care){if(['uk','us','ca','de','it'].includes(id)){p+=12;y.push('top')}else{p-=id=='md'?15:4;w.push('yks')}}
-      if(a.from=='IN'&&a.field=='med'&&a.lang!='en'){p-=6;w.push('ineng')}
+      if(a.from=='IN'&&a.field=='med'&&!has('en')){p-=6;w.push('ineng')}
     }
     if(a.goal=='eu'){if(ineu){p+=20;y.push('eud')}else w.push('noeu')}
     if(a.goal=='during'&&!eea){const m={de:[12,'dework'],it:[11,'itwork'],ro:[11,'part'],ca:[11,'cawork']}[id];if(m){p+=m[0];y.push(m[1])}else w.push(r.c=='tr'?'trw':'wrk')}
     if(a.goal=='after'&&!eea){const m={uk:[12,'stay'],us:[9,'stayq'],ca:[15,'stayq'],de:[13,'stay'],it:[10,'stay'],ro:[8,'stay'],trs:[8,'stay'],trp:[8,'stay']}[id];if(m&&!(id=='uk'&&a.level=='phd')){p+=m[0];y.push(m[1])}}
-    if(!eea){const m={uk:'ukf',us:'usf',de:'def',it:'itf',ro:'visa',ca:'caf'}[id];if(m)w.push(m);if(id=='ca'){w.push('cap');if(a.lang=='fr')y.push('cafr','capfr')}}
+    if(!eea){const m={uk:'ukf',us:'usf',de:'def',it:'itf',ro:'visa',ca:'caf'}[id];if(m)w.push(m);if(id=='ca'){w.push('cap');if(has('fr'))y.push('cafr','capfr')}}
     if(id=='de'&&!eea)w.push('de0');
     if(id=='de'&&['IN','PK'].includes(a.from))w.push('aps');
+    if(id=='uk'&&['PK','BD'].includes(a.from)){p-=15;w.unshift('ukp')}
     if(id=='ro'&&a.from=='MD')y.push('mdc');
     if(id=='md'&&['RO','UA'].includes(a.from))w.push('rou');
     if(a.goal=='cheap'&&fits&&!eea&&f[0]<=3000)y.push('low');
     /* A real obstacle always ranks below a route without one */
-    const stop=w.includes('over')||w.includes('usmed')||(w.includes('demed')&&a.lang!='de')||(id=='trs'&&a.level=='ba'&&a.exam=='no');
+    const stop=w.includes('over')||w.includes('usmed')||w.includes('demed')||(id=='trs'&&a.level=='ba'&&a.exam=='no');
     if(stop)p-=200;
-    out.push({id,p,y,w,f,eea,stop,wish});
+    out.push({id,p,know,y,w,f,eea,stop,wish});
   }
   return out.sort((x,z)=>z.wish-x.wish||z.p-x.p).filter((o,i)=>i<(a.goal=='eu'?5:4)||to().includes(R[o.id].c));
 }
@@ -415,49 +428,52 @@ function validFor(){
 const validBox=()=>{const c=validFor();return c.length?`<section class="two"><h3>${t('valid')}</h3><ul>${c.map(k=>`<li>${CHECK[k][K()]}</li>`).join('')}</ul></section>`:''};
 function twoStep(){
   const rk=rank(),want=rk.find(o=>MOVE[o.id]&&to().includes(o.id)&&(o.stop||o.id!='de'));if(!want)return validBox();
-  const base=rk.find(o=>!o.stop&&!['uk','us','ca'].includes(o.id)&&o.id!=want.id&&!o.w.includes('demed'));if(!base)return validBox();
+  const can=rk.filter(o=>!o.stop&&!['uk','us','ca'].includes(o.id)&&o.id!=want.id),base=can.find(o=>o.know.length)||can[0];if(!base)return validBox();
   const D=want.id,f=s.a.field,med=['med','den','pha'].includes(f),x=O.to[D][K()],c=[D];
   if(f=='med')c.push('med');else if(med)c.push('lic');
   const v=validFor();for(const k of v.length?v:s.a.from=='TR'?[med?'TRm':'TRg']:f=='med'&&['IN','PK','BD','NG'].includes(s.a.from)?[s.a.from]:med?['home']:[])if(!c.includes(k))c.push(k);
   const card=(l,k,n,b)=>`<div class="leg"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FLAG[k]}</svg><small>${l}</small><h4>${n}</h4><p>${b}</p></div>`;
   return `<section class="two"><h3>${t('two').replace('{x}',x)}</h3><div class="legs">${card(t('first'),R[base.id].c,R[base.id].name[K()],val('field'))}${card(t('then'),D,x,(s.a.level=='ba'?MOVE:WORK)[D][K()])}</div><b>${t('valid')}</b><ul>${c.map(k=>`<li>${CHECK[k][K()]}</li>`).join('')}</ul><p class="small">${t('twoN')}</p></section>`;
 }
+const note=(x,o)=>N[x][K()]+(x=='lang'?`: ${names(o.know)}`:x=='prep'?`: ${names(teach(o.id))}`:'');
 function ticket(){
-  const o=rank()[0],c=best(),w=o.wish&&!to().includes('any'),nm=O.to[c][K()],b=o.stop?['usmed','demed','over','exno'].find(x=>o.w.includes(x)):'';
+  const o=rank()[0],c=best(),w=o.wish&&!to().includes('any'),nm=O.to[c][K()],b=o.stop?['usmed','demed','over','exno'].find(x=>o.w.includes(x)):o.w.includes('prep')?'prep':'';
   $('flag').innerHTML=flagSvg(c);
-  return `<div class="trip"><div><small>${w?S.to[K()]:t('best')}</small><span class="big">${nm}</span></div><div class="row"><span><small>${S.from[K()]}</small><b>${esc(country(s.a.from))}</b></span><span><small>${S.field[K()]}</small><b>${val('field')}</b></span></div>${b?`<p class="warn">${N[b][K()]}</p>`:''}</div><p class="keep">${t('nodoc')}</p><svg class="stamp" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="3"/><circle cx="40" cy="40" r="31" stroke-width="1.500"/><path fill="currentColor" stroke="none" transform="translate(-5 13) scale(.75)" d="M46 11.500h9L51 2h4l9 9.500h8q4 0 4 1.500t-4 1.500h-8L55 24h-4l4-9.500h-9l-3 4h-2l1.500-5.500L41 7.500h2z"/><text x="40" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">GateToEU</text></svg>`;
+  return `<div class="trip"><div><small>${w?S.to[K()]:t('best')}</small><span class="big">${nm}</span></div><div class="row"><span><small>${S.from[K()]}</small><b>${esc(country(s.a.from))}</b></span><span><small>${S.field[K()]}</small><b>${val('field')}</b></span></div>${b?`<p class="warn">${note(b,o)}</p>`:''}</div><p class="keep">${t('nodoc')}</p><svg class="stamp" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="40" cy="40" r="37" stroke-width="3"/><circle cx="40" cy="40" r="31" stroke-width="1.500"/><path fill="currentColor" stroke="none" transform="translate(-5 13) scale(.75)" d="M46 11.500h9L51 2h4l9 9.500h8q4 0 4 1.500t-4 1.500h-8L55 24h-4l4-9.500h-9l-3 4h-2l1.500-5.500L41 7.500h2z"/><text x="40" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">GateToEU</text></svg>`;
 }
 /* Only offer answers that make sense for the chosen countries and field */
 const routes=()=>Object.keys(R).filter(i=>HOME[s.a.from]!=R[i].c&&!shut(R[i].c)&&(!to().length||to().includes('any')||to().includes(R[i].c)||(to().includes('eu')&&INEU.includes(i))));
 const teach=i=>{const f=s.a.field,m=['med','den','pha'].includes(f);return i=='de'&&m?['de']:i=='md'&&!['med','pha'].includes(f)?['en','ro','ru']:R[i].langs};
 function opts(k){
-  const rs=routes(),all=Object.keys(O[k]);
-  if(!rs.length)return all;
+  let rs=routes();const all=Object.keys(O[k]);
+  if(!rs.length&&k!='lang')return all;
+  if(!rs.length)rs=Object.keys(R).filter(i=>HOME[s.a.from]!=R[i].c&&!shut(R[i].c));
   if(k=='to')return all.filter(v=>v!=HOME[s.a.from]);
   if(k=='lang'){const l=new Set(rs.flatMap(teach));return all.filter(v=>v=='no'||l.has(v))}
   if(k=='goal')return all.filter(v=>v!='eu'||rs.some(i=>!['uk','us','ca'].includes(i)));
   return all;
 }
-function prune(){for(const k of['goal','lang'])if(s.a[k]!=null&&!opts(k).includes(s.a[k]))delete s.a[k]}
-function save(){try{localStorage.setItem('gte3',JSON.stringify({g:s.g,i:s.i,a:s.a,shown:s.shown}))}catch{}}
+function prune(){if(s.a.goal!=null&&!opts('goal').includes(s.a.goal))delete s.a.goal;if(s.a.lang){const o=opts('lang');s.a.lang=lg().filter(v=>o.includes(v));if(!s.a.lang.length)delete s.a.lang}}
+function save(){try{localStorage.setItem('gteL',s.g);sessionStorage.setItem('gte4',JSON.stringify({g:s.g,i:s.i,a:s.a,shown:s.shown}))}catch{}}
 function ask(focus){
   prune();const q=qs();s.i=Math.min(s.i,q.length);const k=q[s.i];let h;
-  const lo=k=='lang'?opts('lang'):[],one=lo.length==2&&ONE[lo[0]]?lo[0]:'';
+  const lo=k=='lang'?opts('lang'):[],one=lo.length==2&&ONE[lo[0]]?lo[0]:'',many=k=='to'||(k=='lang'&&!one),none=k=='to'?'any':'no',got=()=>s.a[k]||[];
   if(!k)h=`<h2 tabindex="-1" style="padding-inline-end:96px">${t('done')}</h2>${qs().every(k=>s.a[k]!=null)?ticket():''}<div class="bar"><button class="btn" id="go">${t('see')}</button><button class="btn ghost" id="bk">${t('back')}</button><button class="btn ghost" id="rs">${t('again')}</button></div>`;
   else{
     h=`<p class="count">${t('of').replace('{a}',s.i+1).replace('{b}',q.length)}</p><h2 tabindex="-1" id="qh">${one?ONE[one][K()]:Q[k][K()]}</h2>`;
     if(k=='from'){const c=CC.map(c=>[c,country(c)]).sort((a,b)=>a[1].localeCompare(b[1],s.g)),op=([v,n])=>`<option value="${v}"${v==s.a.from?' selected':''}>${esc(n)}</option>`,g=here(),pp=[...new Set([g,...((()=>{try{return/^Africa/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}})()?[...AF,...AS]:[...AS,...AF])].filter(Boolean))];
       h+=`<select id="ctry" aria-labelledby="qh"><option value="">${t('pick')}</option><optgroup label="${t('pop')}">${pp.map(v=>op([v,country(v)])).join('')}</optgroup><optgroup label="${t('all')}">${c.filter(x=>!pp.includes(x[0])).map(op).join('')}</optgroup></select>${g&&g==s.a.from?`<p class="count" style="margin-top:10px">${t('guess')}</p>`:''}`}
-    else h+=`${k=='to'?`<p class="count" style="margin:-10px 0 14px">${t('multi')}</p>`:''}<div class="opts" role="group" aria-labelledby="qh">${opts(k).map(v=>`<button data-v="${v}" aria-pressed="${k=='to'?to().includes(v):s.a[k]==v}">${v==one?t('yes'):O[k][v][K()]}</button>`).join('')}</div>`;
+    else h+=`${many?`<p class="count" style="margin:-10px 0 14px">${t('multi')}</p>`:''}<div class="opts" role="group" aria-labelledby="qh">${opts(k).map(v=>`<button data-v="${v}" aria-pressed="${many||k=='lang'?got().includes(v):s.a[k]==v}">${v==one?t('yes'):O[k][v][K()]}</button>`).join('')}</div>`;
     h+=`<div class="bar">${s.i?`<button class="btn ghost" id="bk">${t('back')}</button>`:''}<button class="btn" id="nx"${s.a[k]==null?' disabled':''}>${t('next')}</button></div>`}
   $('ask').innerHTML=h;
   const step=d=>{s.i+=d;s.shown=false;draw(true)};
-  if($('ctry'))$('ctry').onchange=e=>{s.a.from=e.target.value||null;if(s.a.to){s.a.to=to().filter(v=>v!=HOME[s.a.from]);if(!s.a.to.length)delete s.a.to}s.shown=false;return draw();stub();results();save()};
+  if($('ctry'))$('ctry').onchange=e=>{s.a.from=e.target.value||null;delete s.a.lang;if(s.a.to){s.a.to=to().filter(v=>v!=HOME[s.a.from]);if(!s.a.to.length)delete s.a.to}s.shown=false;return draw();stub();results();save()};
   $('ask').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
-    const v=b.dataset.v;if(k!='to'){s.a[k]=v;return step(1)}
-    const d=to();s.a.to=v=='any'?(d.includes('any')?[]:['any']):d.includes(v)?d.filter(x=>x!=v):[...d.filter(x=>x!='any'),v];
-    if(!s.a.to.length)delete s.a.to;s.shown=false;
-    $('ask').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',to().includes(x.dataset.v)));$('nx').disabled=!to().length;stub();results();save()});
+    const v=b.dataset.v;if(!many){if(k=='field'&&s.a.field!=v)delete s.a.lang;s.a[k]=k=='lang'?[v]:v;return step(1)}
+    /* New countries mean new languages, so the old language answer no longer applies */
+    const d=got();if(k=='to')delete s.a.lang;s.a[k]=v==none?(d.includes(v)?[]:[v]):d.includes(v)?d.filter(x=>x!=v):[...d.filter(x=>x!=none),v];
+    if(!s.a[k].length)delete s.a[k];s.shown=false;
+    $('ask').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',got().includes(x.dataset.v)));$('nx').disabled=!got().length;stub();results();save()});
   if($('nx'))$('nx').onclick=()=>step(1);if($('bk'))$('bk').onclick=()=>step(-1);
   if($('rs'))$('rs').onclick=()=>{s.a={from:here()};s.i=0;s.shown=false;draw(true)};
   if($('go'))$('go').onclick=()=>{
@@ -470,7 +486,7 @@ function stub(){
   $('mark').innerHTML=ready?icon(ICO[s.a.field][0]):'';
   $('cf').textContent=s.a.from||'···';const d=ready?[best()]:to();$('ct').textContent=!d.length?'···':d[0]=='any'?'?':d[0].toUpperCase()+(d.length>1?'+'+(d.length-1):'');$('ct').style.fontSize=d.length>1?'34px':'';
   $('ico').innerHTML=ready?ICO[s.a.field].map(icon).join(''):'';
-  $('sum').innerHTML=qs().map(k=>`<div><dt>${S[k][K()]}</dt><dd>${esc(val(k)||'–')}</dd></div>`).join('');
+  $('sum').innerHTML=qs().map((k,i)=>`<div><dt>${S[k][K()]}</dt><dd>${esc(i<=s.i&&val(k)||'–')}</dd></div>`).join('');
 }
 function message(g){
   if(g){const o=s.g;s.g=g;const m=message();s.g=o;return m}
@@ -485,9 +501,9 @@ function upd(){
 function results(){
   $('cta').classList.toggle('on',s.shown);
   $('res').hidden=!s.shown;if(!s.shown)return;
-  const li=a=>a.map(x=>`<li>${N[x][K()]}</li>`).join('');
+  const li=(a,o)=>a.map(x=>`<li>${note(x,o)}</li>`).join('');
   const no=to().filter(shut);const rk=rank(),nf=rk.every(o=>o.stop),any=to().includes('any'),bi=rk.findIndex(o=>!o.stop);$('ban').hidden=!no.length&&!nf;if(no.length||nf)$('ban').textContent=[...no.map(v=>t('ban').replace('{x}',O.to[v][K()]).replace('{y}',country(s.a.from))),...(nf?[t('near')]:[])].join('\n');
-  $('list').innerHTML=rk.map((o,i)=>{const r=R[o.id],tag=i==bi?t('best'):o.wish&&!any?t('mine2'):'',hd=i&&!o.wish&&rk[i-1].wish?`<h3 class="alt">${t('alt')}</h3>`:'';const n=o.eea&&!r.fee[s.a.field][0]?1:o.f[0],l=n<1000?1:n<4000?2:n<=10000?3:n<=20000?4:5;return `${hd}<article class="r"><div class="top"><svg class="fl" viewBox="0 0 60 40" aria-hidden="true">${FLAG[r.c]}</svg><div>${tag?`<span class="tag">${tag}</span>`:''}<h3>${r.name[K()]}</h3><p class="lvl"><span class="dots" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i${i<=l?' class="on"':''}></i>`).join('')}</span>${t('lv')}: <b>${LEVEL[K()][l-1]}</b></p></div></div>${o.wish||any&&i<2?`<div class="why">${o.y.length?`<div><b>${t('why')}</b><ul>${li(o.y)}</ul></div>`:''}${o.w.length?`<div><b>${t('watch')}</b><ul>${li(o.w)}</ul></div>`:''}</div><details${i?'':' open'}><summary>${t('steps')}</summary><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></details>`:`<details><summary>${t('why')} / ${t('watch')}</summary><div class="why">${o.y.length?`<div><b>${t('why')}</b><ul>${li(o.y)}</ul></div>`:''}${o.w.length?`<div><b>${t('watch')}</b><ul>${li(o.w)}</ul></div>`:''}</div><b>${t('steps')}</b><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></details>`}</article>`}).join('');
+  $('list').innerHTML=rk.map((o,i)=>{const r=R[o.id],tag=i==bi?t('best'):o.wish&&!any?t('mine2'):'',hd=i&&!o.wish&&rk[i-1].wish?`<h3 class="alt">${t('alt')}</h3>`:'';const n=o.eea&&!r.fee[s.a.field][0]?1:o.f[0],l=n<1000?1:n<4000?2:n<=10000?3:n<=20000?4:5;return `${hd}<article class="r"><div class="top"><svg class="fl" viewBox="0 0 60 40" aria-hidden="true">${FLAG[r.c]}</svg><div>${tag?`<span class="tag">${tag}</span>`:''}<h3>${r.name[K()]}</h3><p class="lvl"><span class="dots" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i${i<=l?' class="on"':''}></i>`).join('')}</span>${t('lv')}: <b>${LEVEL[K()][l-1]}</b></p></div></div>${o.wish||any&&i<2?`<div class="why">${o.y.length?`<div><b>${t('why')}</b><ul>${li(o.y,o)}</ul></div>`:''}${o.w.length?`<div><b>${t('watch')}</b><ul>${li(o.w,o)}</ul></div>`:''}</div><details${i?'':' open'}><summary>${t('steps')}</summary><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></details>`:`<details><summary>${t('why')} / ${t('watch')}</summary><div class="why">${o.y.length?`<div><b>${t('why')}</b><ul>${li(o.y,o)}</ul></div>`:''}${o.w.length?`<div><b>${t('watch')}</b><ul>${li(o.w,o)}</ul></div>`:''}</div><b>${t('steps')}</b><ol>${(o.eea?['offer','reg']:r.steps).map(x=>`<li>${ST[x][K()]}</li>`).join('')}</ol></details>`}</article>`}).join('');
   $('two').innerHTML=twoStep();
   upd();
 }
@@ -504,8 +520,8 @@ function draw(focus){
 }
 $('nm').oninput=upd;$('st').onchange=upd;
 function boot(d){
-  let o=d&&d.a?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('gte3'))}catch{}
-  if(o&&o.a&&L[o.g]){s={...s,...o};if(typeof s.a.to=='string')s.a.to=[s.a.to];if(s.a.to&&!(Array.isArray(s.a.to)&&s.a.to.length&&s.a.to.every(v=>O.to[v])))delete s.a.to;for(const k in s.a)if(k!='from'&&k!='to'&&!(O[k]&&O[k][s.a[k]]))delete s.a[k];if(s.shown&&qs().some(k=>s.a[k]==null)){s.shown=false;s.i=0}}
+  let o=d&&d.a?d:null;if(!o)try{const g=localStorage.getItem('gteL');if(L[g])s.g=g;o=JSON.parse(sessionStorage.getItem('gte4'))}catch{}
+  if(o&&o.a&&L[o.g]){s={...s,...o};if(typeof s.a.to=='string')s.a.to=[s.a.to];if(s.a.to&&!(Array.isArray(s.a.to)&&s.a.to.length&&s.a.to.every(v=>O.to[v])))delete s.a.to;if(typeof s.a.lang=='string')s.a.lang=[s.a.lang];if(s.a.lang&&!(Array.isArray(s.a.lang)&&s.a.lang.length&&s.a.lang.every(v=>O.lang[v])))delete s.a.lang;for(const k in s.a)if(k!='from'&&k!='to'&&k!='lang'&&!(O[k]&&O[k][s.a[k]]))delete s.a[k];if(s.shown&&qs().some(k=>s.a[k]==null)){s.shown=false;s.i=0}}
   if(!s.a.from)s.a.from=here();$('nm').value=s.nm||'';if(L[url.get('l')]&&!d)s.g=url.get('l');draw();if(s.st)$('st').selectedIndex=+s.st;if(s.shown)upd();
 }
 boot();
